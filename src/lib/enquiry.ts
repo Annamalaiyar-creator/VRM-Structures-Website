@@ -1,8 +1,6 @@
 /**
- * Where website enquiries go. Every enquiry is (1) stored on the web server by
- * /submit.ashx (files in App_Data/enquiries/, see that handler) and (2) handed to the sales
- * team on WhatsApp, pre-filled, with email as the alternative. Storing never blocks the
- * WhatsApp hand-off: if it fails, the visitor still reaches the sales team.
+ * Where website enquiries go: the visitor's message opens in WhatsApp, pre-filled for
+ * VRM's sales number (one tap to send), with email as the alternative.
  */
 import { trackEvent } from "./analytics";
 
@@ -37,28 +35,4 @@ export function sendEnquiryViaWhatsApp(formName: string, text: string, phone = S
   if (opened) opened.opener = null;
   else window.location.href = url; // popup blocked: continue in this tab
   return url;
-}
-
-/**
- * Stores a submission on the server. Fire-and-forget: `keepalive` lets the request finish
- * even though WhatsApp opens at the same moment. Resolves to true when it was stored.
- */
-export function saveSubmission(kind: "quote" | "inquiry" | "application", data: Record<string, unknown>): Promise<boolean> {
-  const body = JSON.stringify({
-    ...data,
-    page: typeof window !== "undefined" ? window.location.pathname : undefined,
-    submittedAt: new Date().toISOString(),
-  });
-  try {
-    return fetch(`/submit.ashx?kind=${kind}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body,
-      keepalive: body.length < 60000,
-    })
-      .then((response) => response.ok)
-      .catch(() => false);
-  } catch {
-    return Promise.resolve(false);
-  }
 }

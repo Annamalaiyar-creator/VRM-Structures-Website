@@ -23,7 +23,7 @@ import {
   HeroImageBackground
 } from "./Artworks";
 import ScrollDownButton from "./ScrollDownButton";
-import { enquiryText, mailtoUrl, saveSubmission, sendEnquiryViaWhatsApp, whatsappUrl, SALES_EMAIL } from "../lib/enquiry";
+import { enquiryText, mailtoUrl, sendEnquiryViaWhatsApp, whatsappUrl, SALES_EMAIL } from "../lib/enquiry";
 
 interface ContactPageProps {
   onNavigate: (page: "home" | "about" | "contact" | "careers" | "articles" | "products" | "services" | "quote", targetId?: string) => void;
@@ -50,20 +50,11 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
       Requirements: contactMessage,
     });
 
-  // The enquiry is saved to the database and goes to the sales team on WhatsApp
-  // (pre-filled; the visitor taps Send), with email offered on the next screen.
+  // The enquiry goes to the sales team on WhatsApp (pre-filled; the visitor taps Send),
+  // with email offered on the next screen.
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!isFormValid) return;
-    // Saved to the database and sent to WhatsApp together, so the enquiry is kept even if
-    // the visitor never presses Send in WhatsApp.
-    void saveSubmission("inquiry", {
-      source: "contact-page",
-      name: contactName,
-      email: contactEmail,
-      phone: contactPhone,
-      message: contactMessage,
-    });
     sendEnquiryViaWhatsApp("contact", enquiryBody());
     setContactSubmitted(true);
   };
