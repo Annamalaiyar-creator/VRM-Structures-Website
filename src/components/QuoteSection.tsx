@@ -6,7 +6,7 @@ import {
   ShieldAlert, Loader2, Check, ArrowRight,
   RefreshCcw, ArrowLeft, Lock, Sparkles, X
 } from 'lucide-react';
-import { enquiryText, sendEnquiryViaWhatsApp } from '../lib/enquiry';
+import { enquiryText, saveSubmission, sendEnquiryViaWhatsApp } from '../lib/enquiry';
 
 interface QuoteSectionProps {
   preselectedProduct?: string;
@@ -202,7 +202,8 @@ export default function QuoteSection({ preselectedProduct }: QuoteSectionProps) 
     toast('Quote configuration restored to default settings.', 'info');
   };
 
-  // The enquiry opens in WhatsApp, pre-filled for the regional sales number; the buyer taps Send.
+  // The request is saved to the database and opens in WhatsApp, pre-filled for the regional
+  // sales number; the buyer taps Send.
   const sendEnquiry = () => {
     if (!stateVal) { toast('Please choose your state so we can route your enquiry.', 'error'); return; }
     const clean = phone.replace(/\D/g, '');
@@ -212,6 +213,14 @@ export default function QuoteSection({ preselectedProduct }: QuoteSectionProps) 
       Structure: sel.join(' → '),
       State: stateVal,
       Phone: `+91${clean}`,
+    });
+    // Saved to the database and sent to the regional WhatsApp number together.
+    void saveSubmission('quote', {
+      source: 'quote-page',
+      structure: sel.join(' → '),
+      state: stateVal,
+      phone: `+91${clean}`,
+      routedTo: `+${owner}`,
     });
     sendEnquiryViaWhatsApp('quote', text, owner);
     setSent(true);

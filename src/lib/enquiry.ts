@@ -1,7 +1,9 @@
 /**
- * Where website enquiries go. The site has no running backend on the live host, so
- * enquiry forms hand the visitor's message to WhatsApp (pre-filled, one tap to send)
- * with email as the alternative. Both are VRM's published sales contacts.
+ * Where website enquiries go. Every enquiry is (1) saved to the site's database through
+ * the Express API (POST /api/submissions/<kind>, tables dbo.Inquiries / dbo.Quotes) and
+ * (2) handed to the sales team on WhatsApp, pre-filled, with email as the alternative.
+ * The database save is best-effort and never blocks the WhatsApp hand-off: if the API is
+ * not running, the visitor still reaches the sales team.
  */
 import { trackEvent } from "./analytics";
 
@@ -30,7 +32,34 @@ export function mailtoUrl(subject: string, body: string, to = SALES_EMAIL): stri
 export function sendEnquiryViaWhatsApp(formName: string, text: string, phone = SALES_WHATSAPP): string {
   const url = whatsappUrl(text, phone);
   trackEvent("generate_lead", { form_name: formName, method: "whatsapp" });
-  const opened = window.open(url, "_blank", "noopener");
-  if (!opened) window.location.href = url;
+  // No "noopener" feature here: with it, window.open always returns null, which would look
+  // like a blocked popup and also send this page to WhatsApp. Cut the opener link instead.
+  const opened = window.open(url, "_blank");
+  if (opened) opened.opener = null;
+  else window.location.href = url; // popup blocked: continue in this tab
   return url;
+}
+
+/**
+ * Saves a submission to the database. Fire-and-forget: `keepalive` lets the request finish
+ * even though WhatsApp opens at the same moment. Resolves to true when it was stored.
+ */
+export function saveSubmission(kind: "quote" | "inquiry" | "application", data: Record<string, unknown>): Promise<boolean> {
+  const body = JSON.stringify({
+    ...data,
+    page: typeof window !== "undefined" ? window.location.pathname : undefined,
+    submittedAt: new Date().toISOString(),
+  });
+  try {
+    return fetch(`/api/submissions/${kind}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body,
+      keepalive: body.length < 60000,
+    })
+      .then((response) => response.ok)
+      .catch(() => false);
+  } catch {
+    return Promise.resolve(false);
+  }
 }
