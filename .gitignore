@@ -10,3 +10,6 @@ coverage/
 # Local only - do not publish (project root is the live web root)
 vrmstructures.in-audit/
 .claude/
+
+# Enquiries stored on the server by submit.ashx (never commit)
+App_Data/

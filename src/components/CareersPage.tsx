@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { enquiryText, mailtoUrl, SALES_EMAIL } from "../lib/enquiry";
+import { enquiryText, mailtoUrl, saveSubmission, SALES_EMAIL } from "../lib/enquiry";
 import { trackEvent } from "../lib/analytics";
 import { motion, AnimatePresence } from "motion/react";
 import {
@@ -207,7 +207,8 @@ export default function CareersPage({ onNavigate }: CareersPageProps) {
     setApplyLoading(true);
     setApplicationError("");
     try {
-      await databaseApi.submit("application", {
+      const stored = await saveSubmission("application", {
+        source: "careers-page",
         name: applicantName,
         email: applicantEmail,
         phone: applicantPhone,
@@ -217,8 +218,9 @@ export default function CareersPage({ onNavigate }: CareersPageProps) {
         portfolio: applicantPortfolio,
         message: applicantMessage,
         jobId: selectedJob?.id,
-        submittedAt: new Date().toISOString(),
       });
+      if (!stored) throw new Error("Application could not be stored.");
+      trackEvent("generate_lead", { form_name: "careers", method: "website" });
       setAppliedSubmitted(true);
     } catch {
       // The online application service is not always available on the host: fall back to

@@ -1,9 +1,8 @@
 /**
- * Where website enquiries go. Every enquiry is (1) saved to the site's database through
- * the Express API (POST /api/submissions/<kind>, tables dbo.Inquiries / dbo.Quotes) and
- * (2) handed to the sales team on WhatsApp, pre-filled, with email as the alternative.
- * The database save is best-effort and never blocks the WhatsApp hand-off: if the API is
- * not running, the visitor still reaches the sales team.
+ * Where website enquiries go. Every enquiry is (1) stored on the web server by
+ * /submit.ashx (files in App_Data/enquiries/, see that handler) and (2) handed to the sales
+ * team on WhatsApp, pre-filled, with email as the alternative. Storing never blocks the
+ * WhatsApp hand-off: if it fails, the visitor still reaches the sales team.
  */
 import { trackEvent } from "./analytics";
 
@@ -41,7 +40,7 @@ export function sendEnquiryViaWhatsApp(formName: string, text: string, phone = S
 }
 
 /**
- * Saves a submission to the database. Fire-and-forget: `keepalive` lets the request finish
+ * Stores a submission on the server. Fire-and-forget: `keepalive` lets the request finish
  * even though WhatsApp opens at the same moment. Resolves to true when it was stored.
  */
 export function saveSubmission(kind: "quote" | "inquiry" | "application", data: Record<string, unknown>): Promise<boolean> {
@@ -51,7 +50,7 @@ export function saveSubmission(kind: "quote" | "inquiry" | "application", data: 
     submittedAt: new Date().toISOString(),
   });
   try {
-    return fetch(`/api/submissions/${kind}`, {
+    return fetch(`/submit.ashx?kind=${kind}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body,
