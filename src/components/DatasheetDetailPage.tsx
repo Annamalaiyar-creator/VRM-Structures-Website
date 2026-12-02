@@ -15,6 +15,10 @@ export interface DownloadItem {
   format: 'PDF' | 'CAD' | 'DOCX';
   badge: string;
   pdfUrl: string;
+  originalPdf?: {
+    url: string;
+    fileSize: string;
+  };
   contentPlaceholder?: string;
   seoTitle?: string;
   seoDescription?: string;
@@ -379,15 +383,19 @@ Enables precise mounting clamp distance verification and structural loading calc
   // SECTION: BROCHURES
   {
     id: 'datasheet-vrm-corporate-brochure',
-    title: 'VRM Structures Broucher',
+    title: 'VRM Structures Brochure',
     category: 'Brochures',
     description: 'Official VRM Structures brochure showcasing manufacturing infrastructure, cold roll-formed purlins, rooftop & ground-mount structures, carports, and structural warranties.',
-    fileSize: '10 MB',
+    fileSize: '3.9 MB',
     format: 'PDF',
     pdfUrl: '/VRM-Structures-Broucher.pdf',
-    badge: 'VRM Structures Broucher',
-    seoTitle: 'VRM Structures Broucher (10MB)',
-    seoDescription: 'Download the VRM Structures broucher and view solar mounting systems, products, and engineering capabilities.',
+    originalPdf: {
+      url: '/VRM-Structures-Broucher-original.pdf',
+      fileSize: '10 MB',
+    },
+    badge: 'VRM Structures Brochure',
+    seoTitle: 'VRM Structures Brochure PDF (3.9 MB)',
+    seoDescription: 'View or download the mobile-optimized VRM Structures brochure covering solar mounting systems, products, and engineering capabilities.',
     contentPlaceholder: `VRM Structures is an ISO 9001:2015 certified premier manufacturer of high-strength structural steel and aluminum solar mounting structures. This corporate brochure highlights our 35,000 MT/year manufacturing infrastructure, automated cold roll-forming lines, CNC punching, and structural engineering capabilities.
 
 Key Topics Covered:
@@ -502,14 +510,26 @@ export default function DatasheetDetailPage() {
                 <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0" /> Verified Technical Specification Sheet
               </div>
 
-              <a
-                href={item.pdfUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="bg-slate-950 hover:bg-slate-900 text-white font-sans font-bold text-xs px-8 py-4 rounded-2xl tracking-wider uppercase transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 shadow-md hover:scale-[1.02] shrink-0"
-              >
-                <FileText className="w-4 h-4" /> View PDF in Browser ({item.fileSize})
-              </a>
+              <div className="flex flex-col items-center gap-2 shrink-0">
+                <a
+                  href={item.pdfUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bg-slate-950 hover:bg-slate-900 text-white font-sans font-bold text-xs px-8 py-4 rounded-2xl tracking-wider uppercase transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 shadow-md hover:scale-[1.02]"
+                >
+                  <FileText className="w-4 h-4" /> View PDF in Browser ({item.fileSize})
+                </a>
+                {item.originalPdf && (
+                  <a
+                    href={item.originalPdf.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs font-semibold text-indigo-700 hover:text-indigo-900 underline underline-offset-2"
+                  >
+                    Open searchable original ({item.originalPdf.fileSize})
+                  </a>
+                )}
+              </div>
             </div>
 
             {/* Overview Content */}
