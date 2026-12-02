@@ -379,16 +379,16 @@ Enables precise mounting clamp distance verification and structural loading calc
   // SECTION: BROCHURES
   {
     id: 'datasheet-vrm-corporate-brochure',
-    title: 'VRM Structures Solar Mounting Systems Corporate & Technical Brochure',
+    title: 'VRM Structures Broucher',
     category: 'Brochures',
-    description: 'Official 12-page VRM Structures brochure showcasing manufacturing infrastructure, cold roll-formed purlins, rooftop & ground-mount structures, carports, and structural warranties.',
-    fileSize: '32 MB',
+    description: 'Official VRM Structures brochure showcasing manufacturing infrastructure, cold roll-formed purlins, rooftop & ground-mount structures, carports, and structural warranties.',
+    fileSize: '10 MB',
     format: 'PDF',
-    pdfUrl: '/Brochers.pdf',
-    badge: 'Corporate Brochure',
-    seoTitle: 'VRM Structures Solar Mounting Systems Corporate Brochure (32MB)',
-    seoDescription: 'Download official 12-page VRM Structures corporate profile and solar mounting systems product brochure with engineering specifications.',
-    contentPlaceholder: `VRM Structures is an ISO 9001:2015 certified premier manufacturer of high-strength structural steel and aluminum solar mounting structures. This comprehensive 12-page corporate brochure highlights our 35,000 MT/year manufacturing infrastructure, automated cold roll-forming lines, CNC punching, and structural engineering capabilities.
+    pdfUrl: '/VRM-Structures-Broucher.pdf',
+    badge: 'VRM Structures Broucher',
+    seoTitle: 'VRM Structures Broucher (10MB)',
+    seoDescription: 'Download the VRM Structures broucher and view solar mounting systems, products, and engineering capabilities.',
+    contentPlaceholder: `VRM Structures is an ISO 9001:2015 certified premier manufacturer of high-strength structural steel and aluminum solar mounting structures. This corporate brochure highlights our 35,000 MT/year manufacturing infrastructure, automated cold roll-forming lines, CNC punching, and structural engineering capabilities.
 
 Key Topics Covered:
 - Manufacturing Infrastructure: In-house roll-forming mills, automated high-speed punching, robotic welding, and quality testing labs.
