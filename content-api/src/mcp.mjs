@@ -2,7 +2,7 @@
 // add content to vrmstructures.in. Typical run:
 //   vrm_guide -> vrm_list (avoid duplicates) -> vrm_upload_file (cover image) -> vrm_check -> vrm_save
 //   (submit_for_review) -> a publisher reviews -> vrm_set_status published
-// Nothing a writer saves goes live: only a publisher key can publish, and publishing re-runs every check.
+// Nothing a writer saves goes live: only a publisher can publish, and publishing re-runs every check.
 import { TYPES, STATUSES, ARTICLE_CATEGORIES, DOWNLOAD_CATEGORIES, normalize, check, slugify } from "./model.mjs";
 import { saveUpload } from "./uploads.mjs";
 
@@ -12,12 +12,12 @@ const typeArg = { type: "string", enum: TYPES, description: "article (the Articl
 const recordArg = { type: "object", description: "The record. Call vrm_guide for the fields of each type." };
 
 export const TOOLS = [
-  { name: "vrm_guide", title: "How to write for vrmstructures.in", description: "Call first. The fields of each content type, the article block format, the review workflow, and the rules (no invented facts, prices or certifications).", inputSchema: obj({}), annotations: { readOnlyHint: true }, public: true },
+  { name: "vrm_guide", title: "How to write for vrmstructures.in", description: "Call first. The fields of each content type, the article block format, the review workflow, and the rules (no invented facts, prices or certifications).", inputSchema: obj({}), annotations: { readOnlyHint: true } },
   { name: "vrm_list", title: "List content", description: "Records of one type with their status (draft, in_review, published, archived), newest first. Check here before writing, to avoid duplicates.", inputSchema: obj({ type: typeArg, status: { type: "string", enum: STATUSES } }, ["type"]), annotations: { readOnlyHint: true } },
   { name: "vrm_get", title: "Get one record", description: "One record with its status, revision, who changed it last and the review note.", inputSchema: obj({ type: typeArg, id: { type: "string" } }, ["type", "id"]), annotations: { readOnlyHint: true } },
   { name: "vrm_check", title: "Check a record (saves nothing)", description: "Runs every check publishing applies. Blockers must be fixed before publishing; warnings are advice (and flag prices or certifications VRM must confirm).", inputSchema: obj({ type: typeArg, record: recordArg }, ["type", "record"]), annotations: { readOnlyHint: true } },
-  { name: "vrm_save", title: "Save a draft", description: "Saves the record as a draft, or submits it for review with submit_for_review. It does not go live. Saving an existing id updates it; a published record can only be changed with a publisher key, and the change must pass every check.", inputSchema: obj({ type: typeArg, record: recordArg, submit_for_review: { type: "boolean", default: false } }, ["type", "record"]), annotations: { destructiveHint: false, idempotentHint: true } },
-  { name: "vrm_set_status", title: "Publish, unpublish or archive (publisher key)", description: "Changes a record's status. published re-runs the checks and, for an article, writes its page and updates sitemap-content.xml. Moving a published record to draft or archived takes its page down.", inputSchema: obj({ type: typeArg, id: { type: "string" }, status: { type: "string", enum: STATUSES }, note: { type: "string", description: "Review note, shown to the writer" } }, ["type", "id", "status"]) },
+  { name: "vrm_save", title: "Save a draft", description: "Saves the record as a draft, or submits it for review with submit_for_review. It does not go live. Saving an existing id updates it; a published record can only be changed by a publisher, and the change must pass every check.", inputSchema: obj({ type: typeArg, record: recordArg, submit_for_review: { type: "boolean", default: false } }, ["type", "record"]), annotations: { destructiveHint: false, idempotentHint: true } },
+  { name: "vrm_set_status", title: "Publish, unpublish or archive (publisher)", description: "Changes a record's status. published re-runs the checks and, for an article, writes its page and updates sitemap-content.xml. Moving a published record to draft or archived takes its page down.", inputSchema: obj({ type: typeArg, id: { type: "string" }, status: { type: "string", enum: STATUSES }, note: { type: "string", description: "Review note, shown to the writer" } }, ["type", "id", "status"]) },
   { name: "vrm_upload_file", title: "Upload an image or PDF", description: "Stores a PNG, JPEG or WebP image (5 MB max) or a PDF (15 MB max) on the site and returns its URL, for an article image, a product image or a download's pdfUrl. Send the file as base64.", inputSchema: obj({ filename: { type: "string", description: "Used to name the file, e.g. rcc-elevated-structure.jpg" }, data_base64: { type: "string" } }, ["filename", "data_base64"]), annotations: { destructiveHint: false } },
 ];
 
@@ -29,7 +29,13 @@ VRM Structures India Private Limited (Puzhal, Chennai) manufactures solar module
 - Use only facts VRM has published (the brochure, the existing site) or that you can cite. Never invent capacities, projects, clients, prices or certifications. vrm_check flags prices and certifications: VRM confirms those before anything is published.
 - One topic per article; no duplicates (vrm_list first).
 - Plain, confident language. No hype words, no emoji.
-- Everything you save is a draft until a person with a publisher key publishes it.
+- Everything you save is a draft until a publisher (a website admin, or someone with a publisher key) publishes it.
+
+## Measuring and improving
+- vrm_analytics: the site's own visitor data (traffic, sources including AI assistants, engagement, leads, real-visitor speed, broken links visitors hit).
+- vrm_seo_audit: what to fix on each page, ranked by traffic.
+- vrm_search_console: Google searches the site appears for and its positions (when connected).
+Before writing, check which topics bring visitors and leads, and which searches rank 4 to 20 (vrm_search_console report opportunities): those are the articles worth writing or improving.
 
 ## Workflow
 1. vrm_list for the type, to see what exists.
@@ -72,7 +78,8 @@ VRM Structures India Private Limited (Puzhal, Chennai) manufactures solar module
 
 const json = (v) => JSON.stringify(v, null, 2);
 
-export function createMcp({ store, publisher, uploads, audit }) {
+export function createMcp({ store, publisher, uploads, audit, insights = null }) {
+  const tools = [...TOOLS, ...(insights?.tools || [])];
   const fail = (msg) => ({ text: msg, isError: true });
 
   async function republishSitemap() {
@@ -81,6 +88,10 @@ export function createMcp({ store, publisher, uploads, audit }) {
   }
 
   async function callTool(user, name, a) {
+    if (insights) {
+      const r = await insights.call(name, a);
+      if (r) return r;
+    }
     const type = a.type;
     if (["vrm_list", "vrm_get", "vrm_check", "vrm_save", "vrm_set_status"].includes(name) && !TYPES.includes(type)) {
       return fail(`type must be one of ${TYPES.join(", ")}`);
@@ -130,7 +141,7 @@ export function createMcp({ store, publisher, uploads, audit }) {
       }
 
       case "vrm_set_status": {
-        if (user.role !== "publisher") return fail("Only a publisher key can change the status. Save with submit_for_review: true and a publisher will review it.");
+        if (user.role !== "publisher") return fail("Only a publisher can change the status. Save with submit_for_review: true and a publisher will review it.");
         if (!STATUSES.includes(a.status)) return fail(`status must be one of ${STATUSES.join(", ")}`);
         const id = slugify(a.id);
         const prev = await store.get(type, id);
@@ -164,9 +175,6 @@ Warning: ${r.width}x${r.height} px. Article and product images are shown wide; u
     }
   }
 
-  /** Tools that need no key. */
-  const isPublic = (msg) => msg.method !== "tools/call" || TOOLS.find((t) => t.name === msg.params?.name)?.public === true;
-
   async function handle(user, msg) {
     const reply = (result) => ({ jsonrpc: "2.0", id: msg.id, result });
     const rpcFail = (code, message) => ({ jsonrpc: "2.0", id: msg?.id ?? null, error: { code, message } });
@@ -179,11 +187,11 @@ Warning: ${r.width}x${r.height} px. Article and product images are shown wide; u
           protocolVersion: VERSIONS.includes(asked) ? asked : VERSIONS[0],
           capabilities: { tools: { listChanged: false } },
           serverInfo: { name: "vrm-content", title: "VRM Structures content", version: "1.0.0", websiteUrl: "https://vrmstructures.in" },
-          instructions: "You add articles, products and downloads to vrmstructures.in, a solar mounting structure manufacturer's site. Call vrm_guide first and follow it. Everything you save waits for review; never tell the user it is published unless vrm_set_status returned published.",
+          instructions: "You add articles, products and downloads to vrmstructures.in, a solar mounting structure manufacturer's site, and report how the site performs (vrm_analytics, vrm_seo_audit, vrm_search_console). Call vrm_guide first and follow it. Everything you save waits for review; never tell the user it is published unless vrm_set_status returned published.",
         });
       }
       case "ping": return reply({});
-      case "tools/list": return reply({ tools: TOOLS.map(({ public: _p, ...t }) => t) });
+      case "tools/list": return reply({ tools });
       case "tools/call": {
         try {
           const r = await callTool(user, msg.params?.name, msg.params?.arguments || {});
@@ -198,5 +206,5 @@ Warning: ${r.width}x${r.height} px. Article and product images are shown wide; u
     }
   }
 
-  return { handle, isPublic };
+  return { handle };
 }

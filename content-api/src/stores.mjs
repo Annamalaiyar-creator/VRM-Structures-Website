@@ -118,9 +118,10 @@ export class SqlStore {
   }
 }
 
-/** Picks the store from the environment: CONTENT_STORE=sql uses SQL Server, anything else the file store. */
-export async function storeFromEnv(env = process.env) {
-  if (env.CONTENT_STORE === "sql") {
+let sqlConnection;
+/** One SQL Server connection pool for the process, from the same variables server.js uses. */
+export function sqlFromEnv(env = process.env) {
+  sqlConnection ||= (async () => {
     const { default: sql } = await import("mssql");
     const [host, portPart] = String(env.SQL_SERVER || "").split(":");
     const pool = await sql.connect({
@@ -134,6 +135,15 @@ export async function storeFromEnv(env = process.env) {
         trustServerCertificate: env.SQL_TRUST_SERVER_CERTIFICATE === "true",
       },
     });
+    return { pool, sql };
+  })().catch((err) => { sqlConnection = undefined; throw err; });
+  return sqlConnection;
+}
+
+/** Picks the store from the environment: CONTENT_STORE=sql uses SQL Server, anything else the file store. */
+export async function storeFromEnv(env = process.env) {
+  if (env.CONTENT_STORE === "sql") {
+    const { pool, sql } = await sqlFromEnv(env);
     return new SqlStore(pool, sql);
   }
   if (!env.CONTENT_DIR) throw new Error("Set CONTENT_DIR (a folder the app can write to) or CONTENT_STORE=sql.");

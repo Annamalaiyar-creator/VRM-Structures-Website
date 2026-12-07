@@ -10,7 +10,8 @@
     <rewrite>
       <rules>
         <rule name="content-api" stopProcessing="true">
-          <match url="^api/content(/.*)?$" />
+          <!-- the API, plus the OAuth discovery documents MCP clients read from the root of the host -->
+          <match url="^(api/content(/.*)?|\.well-known/oauth-(protected-resource|authorization-server)(/.*)?)$" />
           <action type="Rewrite" url="start.cjs" />
         </rule>
       </rules>
@@ -24,10 +25,12 @@
           <add segment="test" />
           <add segment="migrations" />
           <add segment="scripts" />
+          <add segment="node_modules" />
         </hiddenSegments>
         <fileExtensions>
           <add fileExtension=".env" allowed="false" />
           <add fileExtension=".md" allowed="false" />
+          <add fileExtension=".json" allowed="false" />
         </fileExtensions>
       </requestFiltering>
     </security>

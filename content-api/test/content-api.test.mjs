@@ -62,16 +62,19 @@ async function setup() {
   return { dir, site, base, rpc, call, close: () => new Promise((r) => server.close(r)) };
 }
 
-test("handshake and the guide work without a key; other tools answer 401 before dispatch", async () => {
+test("every request needs a key, the handshake included; with a key the tools work", async () => {
   const t = await setup();
   try {
-    const init = await t.rpc("initialize", { protocolVersion: "2025-06-18" });
+    const anonInit = await t.rpc("initialize", { protocolVersion: "2025-06-18" });
+    assert.equal(anonInit.status, 401);
+    assert.match(anonInit.headers.get("www-authenticate"), /Bearer/);
+    const init = await t.rpc("initialize", { protocolVersion: "2025-06-18" }, WRITER);
     assert.equal(init.status, 200);
     assert.equal(init.body.result.protocolVersion, "2025-06-18");
-    const list = await t.rpc("tools/list", {});
+    const list = await t.rpc("tools/list", {}, WRITER);
     assert.ok(list.body.result.tools.some((x) => x.name === "vrm_save"));
     assert.ok(list.body.result.tools.every((x) => !("public" in x)));
-    const guide = await t.call("vrm_guide", {});
+    const guide = await t.call("vrm_guide", {}, WRITER);
     assert.match(guide.result.content[0].text, /HEADING:/);
 
     const anon = await t.call("vrm_list", { type: "article" });
@@ -223,7 +226,7 @@ test("bad requests get clear errors", async () => {
     assert.equal(unknownType.result.isError, true);
     const unknownTool = await t.rpc("tools/call", { name: "nope", arguments: {} }, WRITER);
     assert.equal(unknownTool.body.error.code, -32602);
-    const note = await fetch(`${t.base}/mcp`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }) });
+    const note = await fetch(`${t.base}/mcp`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${WRITER}` }, body: JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }) });
     assert.equal(note.status, 202);
     assert.equal((await fetch(`${t.base}/public/secrets`)).status, 404);
     assert.throws(() => parseKeys("someone:admin:abc"), /label:role:sha256hex/);
