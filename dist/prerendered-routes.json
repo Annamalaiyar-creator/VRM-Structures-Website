@@ -206,103 +206,103 @@
   {
     "route": "/downloads/datasheet-polycab-inverter/",
     "title": "Polycab PSIS Single-Phase Grid-Tie Inverter (1-5 kW)",
-    "words": 453,
+    "words": 437,
     "canonicalOk": true
   },
   {
     "route": "/downloads/datasheet-ongrid-systems/",
     "title": "Deye On-Grid String Inverter Brochure (1.5-136 kW)",
-    "words": 479,
+    "words": 464,
     "canonicalOk": true
   },
   {
     "route": "/downloads/datasheet-polycab-commercial-inverter/",
     "title": "Polycab PSIT Three-Phase Grid-Tie Inverter (6-40 kW)",
-    "words": 473,
+    "words": 455,
     "canonicalOk": true
   },
   {
     "route": "/downloads/datasheet-730w-hjt-bifacial/",
     "title": "Loom Solar SHARK 730 HJT Bifacial Module Datasheet",
-    "words": 425,
+    "words": 407,
     "canonicalOk": true
   },
   {
     "route": "/downloads/datasheet-550w-bifacial/",
     "title": "Loom Solar SHARK 550W Bifacial Mono PERC Datasheet",
-    "words": 409,
+    "words": 393,
     "canonicalOk": true
   },
   {
     "route": "/downloads/datasheet-loom-solar-shark-topcon/",
     "title": "Loom Solar SHARK N-Type TOPCon Datasheet (620W-625W)",
-    "words": 432,
+    "words": 412,
     "canonicalOk": true
   },
   {
     "route": "/downloads/datasheet-waaree-elite/",
     "title": "Waaree Elite N-Type Bifacial Datasheet (555W-585W)",
-    "words": 379,
+    "words": 364,
     "canonicalOk": true
   },
   {
     "route": "/downloads/datasheet-adani-bifacial/",
     "title": "Adani ELAN SHINE Bifacial PERC Dual Glass (520-555W)",
-    "words": 347,
+    "words": 334,
     "canonicalOk": true
   },
   {
     "route": "/downloads/datasheet-adani-topcon/",
     "title": "Adani ELAN SHINE TOPCon 30mm Module (550-575W)",
-    "words": 355,
+    "words": 342,
     "canonicalOk": true
   },
   {
     "route": "/downloads/datasheet-vikram-hypersol/",
     "title": "Vikram Solar HYPERSOL M10R 144-Cell Datasheet (580W-605W)",
-    "words": 347,
+    "words": 334,
     "canonicalOk": true
   },
   {
     "route": "/downloads/datasheet-waaree-mono-perc/",
     "title": "Waaree Mono PERC M10 Series Datasheet (515W-545W)",
-    "words": 331,
+    "words": 318,
     "canonicalOk": true
   },
   {
     "route": "/downloads/datasheet-renew-bifacial/",
     "title": "ReNew Power M10 Mono PERC Bifacial Datasheet (535W-560W)",
-    "words": 354,
+    "words": 342,
     "canonicalOk": true
   },
   {
     "route": "/downloads/datasheet-topcon-g2g/",
     "title": "Adani ELAN SHINE TOPCon Dual Glass Gen-II (550-580W)",
-    "words": 374,
+    "words": 361,
     "canonicalOk": true
   },
   {
     "route": "/downloads/datasheet-topcon-g2tb-35mm/",
     "title": "Adani ELAN SHINE TOPCon Gen-I 35mm Module (550-575W)",
-    "words": 358,
+    "words": 345,
     "canonicalOk": true
   },
   {
     "route": "/downloads/datasheet-waaree-bi-550/",
     "title": "Waaree 520W-550W Bifacial 30mm Module Datasheet",
-    "words": 339,
+    "words": 325,
     "canonicalOk": true
   },
   {
     "route": "/downloads/datasheet-vrm-corporate-brochure/",
     "title": "VRM Structures Brochure: Solar Mounting Systems (PDF)",
-    "words": 548,
+    "words": 536,
     "canonicalOk": true
   },
   {
     "route": "/downloads/datasheet-pm-surya-ghar-kit/",
     "title": "PM Surya Ghar 3 kW & 5 kW Solar Kit Catalogue | VRM",
-    "words": 351,
+    "words": 341,
     "canonicalOk": true
   }
 ]
