@@ -10,3 +10,7 @@ coverage/
 # Local only - do not publish (project root is the live web root)
 vrmstructures.in-audit/
 .claude/
+
+# Written on the server by the content API (content-api/); never commit
+/uploads/
+/sitemap-content.xml

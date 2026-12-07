@@ -20,6 +20,7 @@ import {
 } from "./Artworks";
 import ScrollDownButton from "./ScrollDownButton";
 import { databaseApi } from "../lib/api";
+import { publishedContent } from "../lib/contentApi";
 import { ROUTE_EVENT, routeHash, setRoute, routeToPath, routeToUrl, SITE_ORIGIN } from "../lib/router";
 import SEO from "./SEO";
 import { LINKEDIN_ARTICLES } from "../data/linkedinArticles";
@@ -218,6 +219,20 @@ export default function ArticlesPage({ onNavigate, onContactClick }: ArticlesPag
         setArticlesList([...missing, ...fromDb]);
       }
     }).catch((error) => console.error("Unable to load articles from database:", error));
+    return () => { active = false; };
+  }, []);
+
+  // Articles published through the content API (content-api/). Added after the built-in ones;
+  // an id that already exists on the site is never replaced.
+  React.useEffect(() => {
+    let active = true;
+    publishedContent<Article>("article").then((published) => {
+      if (!active || !published.length) return;
+      setArticlesList((current) => [
+        ...current,
+        ...published.filter((p) => p && p.id && !current.some((a) => a.id === p.id)),
+      ]);
+    });
     return () => { active = false; };
   }, []);
 
