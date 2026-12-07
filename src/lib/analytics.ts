@@ -9,7 +9,11 @@
  *
  * Besides page views, every click on a WhatsApp, phone or email link and every enquiry
  * form hand-off is sent as a `generate_lead` event (mark it as a key event in GA4).
+ *
+ * The same events also go to the site's own analytics (./siteStats.ts), which the team reads
+ * through the content API's MCP tools.
  */
+import { initSiteStats, trackSiteEvent } from "./siteStats";
 type Gtag = (...args: unknown[]) => void;
 declare global {
   interface Window {
@@ -33,6 +37,7 @@ let started = false;
 
 export function trackEvent(name: string, params: Record<string, unknown> = {}) {
   window.gtag?.("event", name, params);
+  trackSiteEvent(name, params);
 }
 
 /**
@@ -41,10 +46,25 @@ export function trackEvent(name: string, params: Record<string, unknown> = {}) {
  * event, whichever comes first, so it doesn't compete with the page while it loads.
  */
 export function initAnalytics() {
-  if (started || !MEASUREMENT_IDS.length || typeof window === "undefined") return;
+  if (started || typeof window === "undefined") return;
+  // The site's own analytics decide for themselves whether to run (live site only).
+  initSiteStats();
+
+  // Contact clicks anywhere on the site count as leads (GA4 and the site's own analytics).
+  document.addEventListener("click", (event) => {
+    const link = (event.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+    if (!link) return;
+    const href = link.getAttribute("href") || "";
+    const method = href.startsWith("tel:") ? "phone" : href.startsWith("mailto:") ? "email" : /wa\.me|whatsapp\.com/.test(href) ? "whatsapp" : /\.pdf($|\?)/i.test(href) ? "pdf" : null;
+    if (method === "pdf") trackEvent("file_download", { method, link_text: href.split("/").pop()?.slice(0, 60) });
+    else if (method) trackEvent("generate_lead", { method, link_text: (link.textContent || "").trim().slice(0, 60) });
+  }, { capture: true });
+
   // Only the live site reports; local builds, previews and tests don't pollute the data.
   if (!/(^|\.)vrmstructures\.in$/i.test(window.location.hostname)) return;
   started = true;
+
+  if (!MEASUREMENT_IDS.length) return;
 
   window.dataLayer = window.dataLayer || [];
   window.gtag = function gtag() {
@@ -55,15 +75,6 @@ export function initAnalytics() {
   // Page views, including in-app page changes, come from GA4 enhanced measurement
   // ("page changes based on browser history events", on by default for web streams).
   for (const id of MEASUREMENT_IDS) window.gtag("config", id);
-
-  // Contact clicks anywhere on the site count as leads.
-  document.addEventListener("click", (event) => {
-    const link = (event.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
-    if (!link) return;
-    const href = link.getAttribute("href") || "";
-    const method = href.startsWith("tel:") ? "phone" : href.startsWith("mailto:") ? "email" : /wa\.me|whatsapp\.com/.test(href) ? "whatsapp" : null;
-    if (method) trackEvent("generate_lead", { method, link_text: (link.textContent || "").trim().slice(0, 60) });
-  }, { capture: true });
 
   const events = ["pointerdown", "keydown", "scroll", "touchstart"] as const;
   let loaded = false;

@@ -7,7 +7,8 @@
  * Base URL: VITE_CONTENT_API at build time (e.g. https://content.vrmstructures.in/api/content when the
  * API runs on a subdomain), otherwise /api/content on the same domain.
  */
-const BASE = (import.meta.env.VITE_CONTENT_API as string | undefined)?.replace(/\/+$/, "") || "/api/content";
+export const CONTENT_API_BASE = (import.meta.env.VITE_CONTENT_API as string | undefined)?.replace(/\/+$/, "") || "/api/content";
+const BASE = CONTENT_API_BASE;
 
 export async function publishedContent<T>(type: "article" | "product" | "download"): Promise<T[]> {
   try {
