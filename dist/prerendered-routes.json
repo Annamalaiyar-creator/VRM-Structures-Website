@@ -97,19 +97,19 @@
   },
   {
     "route": "/articles/higher-steel-strength-less-deflection/",
-    "title": "Solar Mounting Structures: Higher Steel Strength Does Not Automatically Mean Less Deflection",
+    "title": "Higher Steel Strength Doesn’t Mean Less Deflection",
     "words": 630,
     "canonicalOk": true
   },
   {
     "route": "/articles/purlin-support-spacing/",
-    "title": "Solar Mounting Structure Support Spacing: Why Purlin Span Matters",
+    "title": "Purlin Span and Support Spacing in Solar Structures",
     "words": 659,
     "canonicalOk": true
   },
   {
     "route": "/articles/wind-loads-location-building-height/",
-    "title": "Solar Mounting Structure Wind Loads: Why Location and Building Height Matter",
+    "title": "Solar Structure Wind Loads: Location and Building Height",
     "words": 738,
     "canonicalOk": true
   },
@@ -157,7 +157,7 @@
   },
   {
     "route": "/articles/bolts-cleats-anchors-connections/",
-    "title": "Solar Mounting Structure Connections: Why Bolts, Cleats and Anchors Matter",
+    "title": "Solar Structure Connections: Bolts, Cleats and Anchors",
     "words": 727,
     "canonicalOk": true
   },
@@ -169,7 +169,7 @@
   },
   {
     "route": "/articles/mms-foundation-solar-success/",
-    "title": "Building the Foundation for India’s Solar Success: The Role of Module Mounting Structures",
+    "title": "Module Mounting Structures and India’s Solar Success",
     "words": 528,
     "canonicalOk": true
   },
@@ -181,25 +181,25 @@
   },
   {
     "route": "/articles/boost-bifacial-performance-mms/",
-    "title": "Boost Bifacial Panel Performance with the Right Mounting Structure",
+    "title": "Bifacial Panel Performance and the Right Mounting Structure",
     "words": 555,
     "canonicalOk": true
   },
   {
     "route": "/articles/aluminum-rail-height-metal-roof/",
-    "title": "The Importance of Height in Aluminum Mounting Rails for Solar Panels",
+    "title": "Aluminum Rail Height for Solar Panels on Metal Roofs",
     "words": 623,
     "canonicalOk": true
   },
   {
     "route": "/articles/optimizing-solar-tilt-angles/",
-    "title": "Optimizing Solar Tilt Angles for Maximum Solar Efficiency (Part 1)",
+    "title": "Solar Panel Tilt Angles for Maximum Output (Part 1)",
     "words": 425,
     "canonicalOk": true
   },
   {
     "route": "/articles/p-type-vs-n-type-pv-cells/",
-    "title": "Differences between P-type and N-type photovoltaic (PV) cells",
+    "title": "P-type vs N-type Solar Cells: The Key Differences",
     "words": 376,
     "canonicalOk": true
   },

@@ -85,6 +85,17 @@ export function inspectHtml(html, urlPath, siteUrl) {
   };
 }
 
+/** Paths web.config marks noindex with an X-Robots-Tag header (IIS <location path="...">), e.g. /login/. */
+async function headerNoindex(root) {
+  let xml = "";
+  try { xml = await fs.promises.readFile(path.join(root, "web.config"), "utf8"); } catch { return new Set(); }
+  const out = new Set();
+  for (const m of xml.matchAll(/<location\s+path="([^"]+)"[^>]*>([\s\S]*?)<\/location>/gi)) {
+    if (/name="X-Robots-Tag"\s+value="[^"]*noindex/i.test(m[2])) out.add(`/${m[1].replace(/^\/+|\/+$/g, "")}/`);
+  }
+  return out;
+}
+
 async function sitemapPaths(root, siteUrl) {
   const out = new Set();
   for (const f of ["sitemap.xml", "sitemap-content.xml"]) {
@@ -108,9 +119,12 @@ export async function seoAudit({ siteRoot, siteUrl, traffic = new Map(), onlyPat
   const root = path.resolve(siteRoot);
   const files = await findPages(root);
   const pages = [];
+  const viaHeader = await headerNoindex(root);
   for (const f of files) {
     const html = await fs.promises.readFile(f.file, "utf8");
-    pages.push(inspectHtml(html, f.urlPath, siteUrl));
+    const page = inspectHtml(html, f.urlPath, siteUrl);
+    if (viaHeader.has(page.path)) page.noindex = true;
+    pages.push(page);
   }
   const inSitemap = await sitemapPaths(root, siteUrl);
   const linkedFrom = new Map();
@@ -126,6 +140,10 @@ export async function seoAudit({ siteRoot, siteUrl, traffic = new Map(), onlyPat
   const audited = pages.map((p) => {
     const issues = [];
     const add = (level, msg) => issues.push({ level, msg });
+    // A page kept out of search (noindex) only needs to stay out of the sitemap; nothing else matters.
+    if (p.noindex) {
+      if (inSitemap.has(p.path)) add("error", "in the sitemap but marked noindex");
+    } else {
     if (!p.title) add("error", "no <title>");
     else if (p.title.length > 65) add("warn", `title is ${p.title.length} characters; Google shows about 60`);
     else if (p.title.length < 25) add("warn", `title is ${p.title.length} characters; say more about the page`);
@@ -148,6 +166,7 @@ export async function seoAudit({ siteRoot, siteUrl, traffic = new Map(), onlyPat
     if (!p.noindex && p.path !== "/" && !linkedFrom.get(p.path)) add("warn", "no other page links here (orphan page)");
     if (p.title && (titles.get(p.title) || []).length > 1) add("warn", `same title as ${titles.get(p.title).filter((x) => x !== p.path).slice(0, 3).join(", ")}`);
     if (p.description && (descs.get(p.description) || []).length > 1) add("warn", `same description as ${descs.get(p.description).filter((x) => x !== p.path).slice(0, 3).join(", ")}`);
+    }
     const t = traffic.get(p.path);
     return {
       path: p.path,

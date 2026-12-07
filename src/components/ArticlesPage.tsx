@@ -28,6 +28,8 @@ import { LINKEDIN_ARTICLES } from "../data/linkedinArticles";
 interface Article {
   id: string;
   title: string;
+  /** Title for search results when the headline is longer than about 60 characters. */
+  seoTitle?: string;
   category: string;
   excerpt: string;
   content: string[];
@@ -53,6 +55,7 @@ const getDefaultArticles = (): Article[] => {
     {
       id: "mms-foundation-solar-success",
       title: "Building the Foundation for India’s Solar Success: The Role of Module Mounting Structures",
+      seoTitle: "Module Mounting Structures and India’s Solar Success",
       category: "Placement Yield",
       excerpt: "In the dynamic landscape of India's solar industry, Module Mounting Structures (MMS) stand as essential pillars supporting the nation's ambitious renewable energy goals. As the country strives to enhance its solar capacity and reduce dependency on fossil fuels, the significance of robust and efficient MMS cannot be overstated.",
       content: [
@@ -96,6 +99,7 @@ const getDefaultArticles = (): Article[] => {
     {
       id: "boost-bifacial-performance-mms",
       title: "Boost Bifacial Panel Performance with the Right Mounting Structure",
+      seoTitle: "Bifacial Panel Performance and the Right Mounting Structure",
       category: "Wind Dynamics",
       excerpt: "Mounting structures play a crucial role in optimizing the performance of bifacial solar panels, which generate electricity from both their front and rear surfaces by capturing direct sunlight and reflected light (albedo). Specially designed mounting structures significantly enhance the energy output of bifacial panels.",
       content: [
@@ -120,6 +124,7 @@ const getDefaultArticles = (): Article[] => {
     {
       id: "aluminum-rail-height-metal-roof",
       title: "The Importance of Height in Aluminum Mounting Rails for Solar Panels",
+      seoTitle: "Aluminum Rail Height for Solar Panels on Metal Roofs",
       category: "Quality Control",
       excerpt: "Explore why the height of aluminum mounting rails is critical for optimal airflow, thermal expansion, water runoff, and keeping your solar panel warranties active.",
       content: [
@@ -142,6 +147,7 @@ const getDefaultArticles = (): Article[] => {
     {
       id: "optimizing-solar-tilt-angles",
       title: "Optimizing Solar Tilt Angles for Maximum Solar Efficiency (Part 1)",
+      seoTitle: "Solar Panel Tilt Angles for Maximum Output (Part 1)",
       category: "Engineering",
       excerpt: "Part 1 of our guide outlines how to determine the optimal tilt angle for solar modules based on latitude, seasonal dynamics, and local terrain parameters.",
       content: [
@@ -163,6 +169,7 @@ const getDefaultArticles = (): Article[] => {
     {
       id: "p-type-vs-n-type-pv-cells",
       title: "Differences between P-type and N-type photovoltaic (PV) cells",
+      seoTitle: "P-type vs N-type Solar Cells: The Key Differences",
       category: "Engineering",
       excerpt: "An engineering comparison detailing the doping processes, majority carrier dynamics, degradation patterns, and efficiency differences between P-type and N-type PV cells.",
       content: [
@@ -303,7 +310,7 @@ export default function ArticlesPage({ onNavigate, onContactClick }: ArticlesPag
       <div className="bg-[#f3f4f6] overflow-x-hidden font-sans text-slate-800 antialiased selection:bg-rose-200 selection:text-rose-900 flex flex-col min-h-screen pt-20">
 
         <SEO
-          title={selectedArticle.title.replace(/\s*-\s*VRM STRUCTURES$/i, "")}
+          title={selectedArticle.seoTitle || selectedArticle.title.replace(/\s*-\s*VRM STRUCTURES$/i, "")}
           description={metaDescription(selectedArticle.excerpt)}
           canonicalUrl={routeToUrl(`articles/${selectedArticle.id}`)}
           ogType="article"
