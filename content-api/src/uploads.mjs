@@ -15,6 +15,27 @@ export const KINDS = {
 
 export const fmtSize = (n) => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 
+/** Width and height of a PNG or JPEG, or null. */
+export function imageSize(b, kind) {
+  if (kind === "png" && b.length >= 24 && b.subarray(12, 16).toString("latin1") === "IHDR") {
+    return { width: b.readUInt32BE(16), height: b.readUInt32BE(20) };
+  }
+  if (kind === "jpg") {
+    let i = 2;
+    while (i + 9 < b.length) {
+      if (b[i] !== 0xff) { i += 1; continue; }
+      const marker = b[i + 1];
+      const len = b.readUInt16BE(i + 2);
+      // SOF0..SOF15 except DHT (C4), JPG (C8) and DAC (CC) carry the frame size.
+      if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
+        return { height: b.readUInt16BE(i + 5), width: b.readUInt16BE(i + 7) };
+      }
+      i += 2 + len;
+    }
+  }
+  return null;
+}
+
 export async function saveUpload({ dir, urlPrefix, filename, base64 }) {
   if (typeof base64 !== "string" || !base64.length) throw new Error("data_base64 is empty");
   const clean = base64.replace(/^data:[^;]+;base64,/, "").replace(/\s+/g, "");
@@ -36,5 +57,6 @@ export async function saveUpload({ dir, urlPrefix, filename, base64 }) {
   } catch (err) {
     if (err.code !== "EEXIST") throw err; // same bytes, same name: already stored
   }
-  return { url: `${urlPrefix.replace(/\/+$/, "")}/${sub}/${finalName}`, kind: name, size: fmtSize(bytes.length), bytes: bytes.length };
+  const dims = imageSize(bytes, name);
+  return { url: `${urlPrefix.replace(/\/+$/, "")}/${sub}/${finalName}`, kind: name, size: fmtSize(bytes.length), bytes: bytes.length, ...(dims || {}) };
 }

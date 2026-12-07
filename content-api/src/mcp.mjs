@@ -43,8 +43,8 @@ VRM Structures India Private Limited (Puzhal, Chennai) manufactures solar module
 - category: ${ARTICLE_CATEGORIES.join(", ")}
 - excerpt: 70 to 300 characters; becomes the Google description
 - datePublished: YYYY-MM-DD, not in the future
-- author, authorRole: default "VRM Structures" / "Engineering Team, VRM Structures"
-- image (+ imageAlt): a site path from vrm_upload_file
+- author, authorRole: default "Engineering Team" / "VRM Structures" (a named author: their name and role)
+- image (+ imageAlt): a site path from vrm_upload_file; landscape, at least 1200 px wide (16:9 is best: it is shown wide and cropped)
 - content: array of blocks, 300 words minimum, at least one HEADING:
     "HEADING:<text>"                 section heading
     "<text>"                         paragraph
@@ -154,7 +154,9 @@ export function createMcp({ store, publisher, uploads, audit }) {
         if (!uploads) return fail("Uploads are not configured on this server (UPLOAD_DIR).");
         const r = await saveUpload({ ...uploads, filename: a.filename, base64: a.data_base64 });
         await audit({ user, tool: name, url: r.url, bytes: r.bytes });
-        return { text: `Stored ${r.kind.toUpperCase()} (${r.size}) at ${r.url}`, structured: r };
+        const small = r.width && r.width < 1200 ? `
+Warning: ${r.width}x${r.height} px. Article and product images are shown wide; use one at least 1200 px wide (16:9) or it will look soft.` : "";
+        return { text: `Stored ${r.kind.toUpperCase()} (${r.size}${r.width ? `, ${r.width}x${r.height} px` : ""}) at ${r.url}${small}`, structured: r };
       }
 
       default:

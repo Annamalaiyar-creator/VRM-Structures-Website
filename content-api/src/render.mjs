@@ -44,31 +44,36 @@ function blockHtml(block) {
 export function articleHtml(shell, a, siteUrl) {
   const url = `${siteUrl}/articles/${a.id}/`;
   const image = a.image ? `${siteUrl}${a.image}` : `${siteUrl}/vrm-logo.png`;
-  const title = `${a.title} | VRM Structures`;
+  // The same title, tags and structured data the app's article view sets (src/components/ArticlesPage.tsx),
+  // marked data-prerendered so the app removes them when it loads instead of showing them twice
+  // (src/main.tsx), exactly as for the prerendered pages.
   const ld = {
     "@context": "https://schema.org",
-    "@type": "Article",
+    "@type": "BlogPosting",
     headline: a.title,
     description: a.excerpt,
-    datePublished: a.datePublished,
-    dateModified: a.dateModified || a.datePublished,
     image,
-    author: { "@type": "Person", name: a.author, jobTitle: a.authorRole },
-    publisher: { "@type": "Organization", name: "VRM Structures India Private Limited", logo: { "@type": "ImageObject", url: `${siteUrl}/vrm-logo.png` } },
+    datePublished: a.datePublished,
+    ...(a.dateModified ? { dateModified: a.dateModified } : {}),
+    author: /team|division|academy/i.test(a.author)
+      ? { "@type": "Organization", name: `VRM Structures ${a.author}`, url: siteUrl }
+      : { "@type": "Person", name: a.author, jobTitle: a.authorRole },
+    publisher: { "@id": "https://vrmstructures.in/#organization" },
     mainEntityOfPage: url,
   };
+  const P = 'data-prerendered=""';
   const head = [
     GENERATED_MARK,
-    `<meta name="description" content="${esc(a.excerpt)}" />`,
-    `<link rel="canonical" href="${esc(url)}" />`,
-    `<meta property="og:type" content="article" />`,
-    `<meta property="og:title" content="${esc(a.title)}" />`,
-    `<meta property="og:description" content="${esc(a.excerpt)}" />`,
-    `<meta property="og:url" content="${esc(url)}" />`,
-    `<meta property="og:image" content="${esc(image)}" />`,
-    `<meta name="twitter:card" content="summary_large_image" />`,
+    `<meta name="description" content="${esc(a.excerpt)}" ${P} />`,
+    `<link rel="canonical" href="${esc(url)}" ${P} />`,
+    `<meta property="og:type" content="article" ${P} />`,
+    `<meta property="og:title" content="${esc(a.title)}" ${P} />`,
+    `<meta property="og:description" content="${esc(a.excerpt)}" ${P} />`,
+    `<meta property="og:url" content="${esc(url)}" ${P} />`,
+    `<meta property="og:image" content="${esc(image)}" ${P} />`,
+    `<meta name="twitter:card" content="summary_large_image" ${P} />`,
     // "<" is escaped so the JSON can never close the script tag.
-    `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`,
+    `<script type="application/ld+json" ${P}>${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`,
   ].join("\n  ");
   const body = [
     `<article>`,
@@ -85,7 +90,7 @@ export function articleHtml(shell, a, siteUrl) {
     throw new Error("404.html is not the app shell (no <title> or empty #root); rebuild the site first");
   }
   return shell
-    .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>\n  ${head}`)
+    .replace(/<title>[\s\S]*?<\/title>/, `<title ${P}>${esc(a.title)}</title>\n  ${head}`)
     .replace('<div id="root"></div>', `<div id="root">${body}</div>`);
 }
 

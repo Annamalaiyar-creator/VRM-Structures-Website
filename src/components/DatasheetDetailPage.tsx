@@ -24,6 +24,44 @@ export interface DownloadItem {
   seoDescription?: string;
 }
 
+/**
+ * A download's overview text, laid out for reading: "Heading:" lines become sub-headings, "- " lines
+ * become a list (an item written "Label: text" gets its label in bold), anything else a paragraph.
+ */
+export function OverviewText({ text = "" }: { text?: string }) {
+  const blocks: React.ReactNode[] = [];
+  let list: string[] = [];
+  const flush = () => {
+    if (!list.length) return;
+    blocks.push(
+      <ul key={`l${blocks.length}`} className="list-disc pl-5 space-y-2.5 my-4 marker:text-slate-400">
+        {list.map((item, i) => {
+          const m = item.match(/^([^:]{2,60}):\s+(.+)$/);
+          return (
+            <li key={i}>
+              {m ? <><strong className="font-semibold text-slate-900">{m[1]}:</strong> {m[2]}</> : item}
+            </li>
+          );
+        })}
+      </ul>,
+    );
+    list = [];
+  };
+  for (const raw of text.split("\n")) {
+    const line = raw.trim();
+    if (!line) { flush(); continue; }
+    if (line.startsWith("- ")) { list.push(line.slice(2)); continue; }
+    flush();
+    if (/^[^.]{3,80}:$/.test(line)) {
+      blocks.push(<h3 key={`h${blocks.length}`} className="font-display text-base sm:text-lg font-bold text-slate-900 mt-7 mb-2">{line.slice(0, -1)}</h3>);
+    } else {
+      blocks.push(<p key={`p${blocks.length}`} className="my-3">{line}</p>);
+    }
+  }
+  flush();
+  return <div className="text-slate-700 text-base font-normal leading-relaxed">{blocks}</div>;
+}
+
 export const DOWNLOADS_DATA: DownloadItem[] = [
   // SECTION: INVERTERS
   {
@@ -637,7 +675,7 @@ export default function DatasheetDetailPage() {
               <span className="px-4 py-1.5 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold uppercase tracking-wider">
                 {item.badge}
               </span>
-              <span className="px-3 py-1 rounded-lg bg-white/90 text-slate-900 font-mono text-xs font-bold border border-slate-200">
+              <span className="px-3 py-1 rounded-lg bg-white/90 text-slate-900 font-mono text-xs font-bold border border-slate-200 whitespace-nowrap">
                 {item.format} • {item.fileSize}
               </span>
             </div>
@@ -669,16 +707,16 @@ export default function DatasheetDetailPage() {
                   href={item.pdfUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="bg-slate-950 hover:bg-slate-900 text-white font-sans font-bold text-xs px-8 py-4 rounded-2xl tracking-wider uppercase transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 shadow-md hover:scale-[1.02]"
+                  className="bg-slate-950 hover:bg-slate-900 text-white font-sans font-bold text-xs px-8 py-4 rounded-2xl tracking-wider uppercase whitespace-nowrap transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 shadow-md hover:scale-[1.02]"
                 >
-                  <FileText className="w-4 h-4" /> View PDF in Browser ({item.fileSize})
+                  <FileText className="w-4 h-4" /> View PDF ({item.fileSize})
                 </a>
                 {item.originalPdf && (
                   <a
                     href={item.originalPdf.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs font-semibold text-indigo-700 hover:text-indigo-900 underline underline-offset-2"
+                    className="inline-flex items-center min-h-[44px] px-2 text-xs font-semibold text-indigo-700 hover:text-indigo-900 underline underline-offset-2"
                   >
                     Open searchable original ({item.originalPdf.fileSize})
                   </a>
@@ -689,16 +727,14 @@ export default function DatasheetDetailPage() {
             {/* Overview Content */}
             <div className="mt-8 prose max-w-none text-slate-700 font-sans text-sm sm:text-base leading-relaxed">
               <h2 className="font-display text-xl font-bold text-slate-900 mb-4">Engineering Overview & Applications</h2>
-              <div className="whitespace-pre-line font-light text-slate-600">
-                {item.contentPlaceholder}
-              </div>
+              <OverviewText text={item.contentPlaceholder} />
             </div>
 
             {/* Related Products Link Section */}
             {/* TODO: Map specific products to specific datasheets later */}
             <div className="mt-12 pt-8 border-t border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-indigo-50/60 p-6 rounded-2xl border border-indigo-100">
               <div>
-                <h4 className="font-display text-sm font-bold text-slate-900">Compatible Solar Mounting Systems</h4>
+                <h3 className="font-display text-sm font-bold text-slate-900">Compatible Solar Mounting Systems</h3>
                 <p className="font-sans text-xs text-slate-600 font-light mt-1">
                   Explore VRM Structures' hot-dip galvanized and aluminum mounting structures engineered to fit this component.
                 </p>

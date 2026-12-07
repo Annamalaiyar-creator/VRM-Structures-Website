@@ -350,7 +350,7 @@ export default function ArticlesPage({ onNavigate, onContactClick }: ArticlesPag
             </h1>
 
             {/* Meta info card */}
-            <div className="flex flex-wrap items-center gap-6 border-y border-slate-200 py-4 mb-10 text-xs text-slate-500 font-medium">
+            <div className="flex flex-wrap items-center gap-6 border-y border-slate-200 py-4 mb-10 text-xs text-slate-600 font-medium">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 font-bold">
                   {selectedArticle.author.charAt(0)}
@@ -404,9 +404,9 @@ export default function ArticlesPage({ onNavigate, onContactClick }: ArticlesPag
                 } else if (p.startsWith("HEADING:")) {
                   const headingText = p.replace("HEADING:", "");
                   return (
-                    <h3 key={idx} className="text-xl sm:text-2xl font-bold text-slate-800 mt-8 mb-3 font-sans">
+                    <h2 key={idx} className="text-xl sm:text-2xl font-bold text-slate-800 mt-8 mb-3 font-sans">
                       {headingText}
-                    </h3>
+                    </h2>
                   );
                 } else if (p.startsWith("IMAGE:")) {
                   const imgData = p.replace("IMAGE:", "").split("|");

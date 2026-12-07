@@ -114,10 +114,13 @@ test("publishing runs the checks, writes the page and the content sitemap; unpub
 
     const html = fs.readFileSync(path.join(t.site, "articles", "purlin-spacing", "index.html"), "utf8");
     assert.ok(html.includes(GENERATED_MARK));
-    assert.ok(html.includes('<link rel="canonical" href="https://vrmstructures.in/articles/purlin-spacing/" />'));
+    assert.ok(html.includes('<link rel="canonical" href="https://vrmstructures.in/articles/purlin-spacing/" data-prerendered="" />'));
     assert.ok(!html.includes("<script>alert(1)</script>"), "title must be escaped");
     assert.ok(html.includes("&lt;script&gt;alert(1)&lt;/script&gt;"));
-    assert.ok(html.includes('"@type":"Article"'));
+    assert.ok(html.includes('"@type":"BlogPosting"'), "same schema type as the app's article view");
+    assert.ok(html.includes('"author":{"@type":"Organization","name":"VRM Structures Engineering Team"'));
+    assert.equal((html.match(/<title/g) || []).length, 1);
+    assert.ok(html.includes("<title data-prerendered=\"\">Purlin spacing &lt;script&gt;"), "app removes it on load, like prerendered pages");
     assert.ok(html.includes('<script type="module" src="/assets/index.js"></script>'), "the app still loads");
 
     const sitemap = fs.readFileSync(path.join(t.site, "sitemap-content.xml"), "utf8");
@@ -160,10 +163,12 @@ test("an id that is already a page on the site is never overwritten", async () =
 test("uploads accept real images and PDFs only", async () => {
   const t = await setup();
   try {
-    const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(64)]);
+    const ihdr = Buffer.alloc(64); ihdr.write("IHDR", 4, "latin1"); ihdr.writeUInt32BE(600, 8); ihdr.writeUInt32BE(600, 12);
+    const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), ihdr]);
     const ok = await t.call("vrm_upload_file", { filename: "RCC Elevated.PNG", data_base64: png.toString("base64") }, WRITER);
     assert.equal(ok.result.isError, false);
     assert.match(ok.result.structuredContent.url, /^\/uploads\/images\/rcc-elevated-[0-9a-f]{8}\.png$/);
+    assert.match(ok.result.content[0].text, /1200 px wide/, "a tiny image gets a size warning");
     assert.ok(fs.existsSync(path.join(t.site, ok.result.structuredContent.url)));
 
     const pdf = await t.call("vrm_upload_file", { filename: "datasheet.pdf", data_base64: Buffer.from("%PDF-1.7\n...").toString("base64") }, WRITER);
