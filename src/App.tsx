@@ -2834,7 +2834,7 @@ export default function App() {
                   {/* The old email sign-up box was not connected to anything; these two actions are. */}
                   <div className="flex flex-wrap items-center gap-3 max-w-md">
                     <a
-                      href="/vrm-structures-brochure.pdf"
+                      href="/VRM-Structures-Broucher.pdf"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="px-6 py-3 bg-[#0F172A] hover:bg-black text-white text-xs font-bold rounded-full transition-all duration-200 select-none cursor-pointer"

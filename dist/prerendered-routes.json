@@ -44,7 +44,7 @@
   {
     "route": "/downloads/",
     "title": "Brochure & Solar Datasheet Downloads | VRM Structures",
-    "words": 951,
+    "words": 956,
     "canonicalOk": true
   },
   {
@@ -295,8 +295,8 @@
   },
   {
     "route": "/downloads/datasheet-vrm-corporate-brochure/",
-    "title": "VRM Structures Solar Mounting Systems Brochure",
-    "words": 536,
+    "title": "VRM Structures Brochure: Solar Mounting Systems (PDF)",
+    "words": 548,
     "canonicalOk": true
   },
   {

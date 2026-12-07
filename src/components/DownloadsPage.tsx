@@ -177,14 +177,26 @@ export default function DownloadsPage({ onNavigateToQuote }: { onNavigateToQuote
                   <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0" /> Verified Technical Specification Sheet
                 </div>
 
-                <a
-                  href={selectedItem.pdfUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="bg-slate-950 hover:bg-slate-900 text-white font-sans font-bold text-xs px-8 py-4 rounded-2xl tracking-wider uppercase transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 shadow-md hover:scale-[1.02] shrink-0"
-                >
-                  <FileText className="w-4 h-4" /> View PDF in Browser ({selectedItem.fileSize})
-                </a>
+                <div className="flex flex-col items-center gap-2 shrink-0">
+                  <a
+                    href={selectedItem.pdfUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="bg-slate-950 hover:bg-slate-900 text-white font-sans font-bold text-xs px-8 py-4 rounded-2xl tracking-wider uppercase transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 shadow-md hover:scale-[1.02]"
+                  >
+                    <FileText className="w-4 h-4" /> View PDF in Browser ({selectedItem.fileSize})
+                  </a>
+                  {selectedItem.originalPdf && (
+                    <a
+                      href={selectedItem.originalPdf.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs font-semibold text-indigo-700 hover:text-indigo-900 underline underline-offset-2"
+                    >
+                      Open searchable original ({selectedItem.originalPdf.fileSize})
+                    </a>
+                  )}
+                </div>
               </div>
 
               {/* Overview Content */}

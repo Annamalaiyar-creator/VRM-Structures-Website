@@ -15,6 +15,10 @@ export interface DownloadItem {
   format: 'PDF' | 'CAD' | 'DOCX';
   badge: string;
   pdfUrl: string;
+  originalPdf?: {
+    url: string;
+    fileSize: string;
+  };
   contentPlaceholder?: string;
   seoTitle?: string;
   seoDescription?: string;
@@ -524,30 +528,32 @@ Enables precise mounting clamp distance verification and structural loading calc
   // SECTION: BROCHURES
   {
     id: 'datasheet-vrm-corporate-brochure',
-    title: 'VRM Structures Solar Mounting Systems Corporate & Product Brochure',
+    title: 'VRM Structures Brochure: Solar Mounting Systems & Engineering Support',
     category: 'Brochures',
-    description: 'Official 12-page VRM Structures brochure covering RCC flat roof, sheet roof, aluminium, ground-mount and carport mounting structures, FRP walkways, accessories and the PM Surya Ghar BOS kit.',
-    fileSize: '4.6 MB',
+    description: 'Official 8-page VRM Structures brochure: RCC and sheet-roof mounting systems, ground mounts, carports, FRP walkways and handrails, earthing, and 3 kW / 5 kW rooftop packages for PM Surya Ghar projects.',
+    fileSize: '3.9 MB',
     format: 'PDF',
-    pdfUrl: '/vrm-structures-brochure.pdf',
-    badge: 'Corporate Brochure',
-    seoTitle: 'VRM Structures Solar Mounting Systems Brochure',
-    seoDescription: 'VRM Structures 12-page brochure: HDG, Galvalume and aluminium solar mounting structures, carports, FRP walkways, accessories and PM Surya Ghar BOS kits.',
-    contentPlaceholder: `VRM Structures India Private Limited, Chennai, manufactures solar module mounting structures for rooftop and ground-mounted projects. This 12-page brochure covers the full product range, the material and galvanizing standards behind it, and the PM Surya Ghar BOS kit.
+    pdfUrl: '/VRM-Structures-Broucher.pdf',
+    originalPdf: {
+      url: '/VRM-Structures-Broucher-original.pdf',
+      fileSize: '10 MB',
+    },
+    badge: 'VRM Structures Brochure',
+    seoTitle: 'VRM Structures Brochure: Solar Mounting Systems (PDF)',
+    seoDescription: 'VRM Structures 8-page brochure: HDG, Galvalume, ZAM and aluminium solar mounting structures, carports, FRP walkways, earthing and PM Surya Ghar rooftop packages.',
+    contentPlaceholder: `VRM Structures India Private Limited manufactures solar mounting structures in Chennai and supplies EPC companies, solar installers and dealers across India. This 8-page brochure covers the product range, the material standards behind it and the engineering support that comes with every order.
 
 Key Topics Covered:
-- Company & Facilities: customized and engineered solutions for sheet roofs, RCC and elevated structures; hot-dip galvanized (HDG) structures; non-penetrative mounting; an in-house design and fabrication team; roll-forming and fabrication facilities.
-- RCC Flat Roof MMS: 1-row and 2-row HDG models, elevated and customized HDG structures, angle ballast HDG structure, and 1M / 2M aluminium ballast structures.
-- Material Standards: 650 GSM hot-dip galvanized (YS 240 / 350 MPa), 150 GSM Galvalume (JSW make, YS 550 MPa) and 120 GSM pre-galvanized (YS 240 MPa).
-- Galvanizing Standard: IS 4759:1996 hot-dip galvanizing, maintained at 650 GSM (80-90 µm) as per the MNRE standard.
-- Section Range: C lip channels (web 60-120 mm), L angles (20-50 mm), U channels (web 50-70 mm) and Galvalume top-hat sections (web 60 / 80 / 100 mm).
-- Rooftop MMS: mini rails from 40 mm to 150 mm, 70-120 mm landscape rails, angle and strut short rails.
-- Aluminium 6063 T6 Rooftop MMS: double-C long rails, Klip-Lok and Kal-Zip rails, 50 / 75 mm standing seam, tile and asbestos roof rails, and 2M reverse tilt; anodizing at 8-10 microns on request.
-- Design & Mounting: all structures designed with FEA and STAAD Pro analysis to pass a wind speed of 47 m/s; penetrative (rivets / self-tapping screws) and non-penetrative (Parker LORD acrylic adhesive) mounting.
-- Ground Mount & Carport MMS: HDG (80-90 microns) or 150 GSM Galvalume; pile depth 1.5 m for ground mount and 2 m for carports; 2-row and 3-row portrait tables.
-- FRP Walkway & Handrail: UV-protected FRP with 35% glass content, 2000 / 3660 mm gratings in 273 / 310 mm widths, 38x38 and 38x75 mm mesh; supplied to more than 250 EPC solar contractors across India.
-- Accessories: mid and end clamps, L brackets, T nuts, spring nuts, walkway clamps, earth strips, LORD adhesives, earth rods and lightning arresters.
-- PM Surya Ghar BOS Kit: bill of materials for 3 kW and 5 kW residential kits.`
+- Manufacturing & Project Support: a 50,000 sq.ft. facility in Chennai, 2,000 MT/month HDG mounting structure capacity, 1.5 GW+ of structures supplied across India, and warehouses in Chennai and Nellore. Roll forming, metal fabrication and press operations in-house.
+- Design & Engineering: structure selection, mounting layouts, profile and assembly drawings, BOMs, structural analysis, STAAD reports, FEA and electrical single-line diagrams.
+- Distribution & Dispatch: PV modules, inverters, ACDBs, DCDBs and BOS components; aluminium stock of 2 MW per profile with same-day dispatch for stocked items.
+- RCC Mounting Structures: standard, single-row and double-row elevated, customized, solar garden canopy and pergola structures, square tube, HDG angle ballast and aluminium ballast structures. No pre-galvanized structures in the RCC HDG range.
+- Material Standards: structural steel and HDG with YS 350 MPa (min.) and UTS 490 MPa (min.), galvanizing to IS 2629 at 80-90 microns; Galvalume G550 / YS 550; ZAM coated steel S350GD / S550GD, ZM310 / ZM430.
+- Sheet-Roof Rail Profiles: mini rails from 40 mm to 125 mm, 70 mm and 120 mm landscape rails, angle rails, strut rails, L-bracket, Klip-Lok, Kal-Zip, standing-seam, tile-roof and asbestos-sheet rails, and reverse-tilt options, with mechanical, adhesive or standing-seam fixing.
+- Aluminium: 6063-T6 extruded aluminium with batch test certificates, 8-10 µm anodic coating, sheet-roof profiles designed for 180 km/h wind to IS 875 (Part 3):2015.
+- Ground Mount & Carports: E350 to IS 2062:2011 where specified; carport SHS/RHS to IS 4923:2017; designed for wind uplift, frame stability, deflection, anchorage and foundations.
+- FRP Walkways & Handrails: UV-protected anti-skid grating, 3,600 mm lengths in 272 / 310 mm widths, 38 x 38 mm mesh, 1,000 kg/m² uniform load; handrails 750 or 900 mm high. 20,000 m minimum walkway stock.
+- Rooftop Packs: 3 kW and 5 kW on-grid packages for PM Surya Ghar with modules, inverter, RCC structure, ACDB / DCDB, earthing and cables, plus the SURYANEST integrated power unit (inverter, ACDB and DCDB factory-assembled on one plate).`
   },
   {
     id: 'datasheet-pm-surya-ghar-kit',
@@ -658,14 +664,26 @@ export default function DatasheetDetailPage() {
                 <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0" /> Verified Technical Specification Sheet
               </div>
 
-              <a
-                href={item.pdfUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="bg-slate-950 hover:bg-slate-900 text-white font-sans font-bold text-xs px-8 py-4 rounded-2xl tracking-wider uppercase transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 shadow-md hover:scale-[1.02] shrink-0"
-              >
-                <FileText className="w-4 h-4" /> View PDF in Browser ({item.fileSize})
-              </a>
+              <div className="flex flex-col items-center gap-2 shrink-0">
+                <a
+                  href={item.pdfUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bg-slate-950 hover:bg-slate-900 text-white font-sans font-bold text-xs px-8 py-4 rounded-2xl tracking-wider uppercase transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 shadow-md hover:scale-[1.02]"
+                >
+                  <FileText className="w-4 h-4" /> View PDF in Browser ({item.fileSize})
+                </a>
+                {item.originalPdf && (
+                  <a
+                    href={item.originalPdf.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs font-semibold text-indigo-700 hover:text-indigo-900 underline underline-offset-2"
+                  >
+                    Open searchable original ({item.originalPdf.fileSize})
+                  </a>
+                )}
+              </div>
             </div>
 
             {/* Overview Content */}
