@@ -1,4 +1,4 @@
-// MCP server (Streamable HTTP, stateless JSON-RPC 2.0) with the tools an editor or an AI agent uses to
+// MCP server (Streamable HTTP, stateless JSON-RPC 2.0) with the tools an editor or an assistant uses to
 // add content to vrmstructures.in. Typical run:
 //   vrm_guide -> vrm_list (avoid duplicates) -> vrm_upload_file (cover image) -> vrm_check -> vrm_save
 //   (submit_for_review) -> a publisher reviews -> vrm_set_status published
