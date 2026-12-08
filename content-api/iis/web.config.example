@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- For running the content API under iisnode as its own IIS site or subdomain whose root is the
+     content-api folder (option A in README.md). Plesk's Node.js screen writes an equivalent file
+     itself; use this only when setting up iisnode by hand. Needs the iisnode and URL Rewrite modules. -->
+<configuration>
+  <system.webServer>
+    <handlers>
+      <add name="iisnode" path="start.cjs" verb="*" modules="iisnode" />
+    </handlers>
+    <rewrite>
+      <rules>
+        <rule name="content-api" stopProcessing="true">
+          <!-- the API, plus the OAuth discovery documents MCP clients read from the root of the host -->
+          <match url="^(api/content(/.*)?|\.well-known/oauth-(protected-resource|authorization-server)(/.*)?)$" />
+          <action type="Rewrite" url="start.cjs" />
+        </rule>
+      </rules>
+    </rewrite>
+    <security>
+      <requestFiltering>
+        <!-- 15 MB PDF uploads arrive as about 20 MB of base64 -->
+        <requestLimits maxAllowedContentLength="23068672" />
+        <hiddenSegments>
+          <add segment="src" />
+          <add segment="test" />
+          <add segment="migrations" />
+          <add segment="scripts" />
+          <add segment="node_modules" />
+          <add segment="iisnode" />
+        </hiddenSegments>
+        <fileExtensions>
+          <add fileExtension=".env" allowed="false" />
+          <add fileExtension=".md" allowed="false" />
+          <add fileExtension=".json" allowed="false" />
+        </fileExtensions>
+      </requestFiltering>
+    </security>
+    <!-- enableXFF: iisnode passes the visitor's address in X-Forwarded-For (the API reads the last
+         entry for its rate limits). Logs stay in the hidden iisnode folder; errors show no stack trace. -->
+    <iisnode nodeProcessCommandLine="node.exe" watchedFiles="*.cjs;*.mjs;src\*.mjs" loggingEnabled="true" enableXFF="true" devErrorsEnabled="false" debuggingEnabled="false" />
+  </system.webServer>
+</configuration>

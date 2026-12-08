@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import { HeroVideoBackground, HeroImageBackground } from './Artworks';
 import ScrollDownButton from './ScrollDownButton';
-import { DOWNLOADS_DATA, DownloadItem } from './DatasheetDetailPage';
+import { DOWNLOADS_DATA, DownloadItem, OverviewText } from './DatasheetDetailPage';
 import SEO from './SEO';
 import { ROUTE_EVENT, routeHash, routeToUrl } from "../lib/router";
 
@@ -150,7 +150,7 @@ export default function DownloadsPage({ onNavigateToQuote }: { onNavigateToQuote
                 <span className="px-4 py-1.5 rounded-full bg-indigo-600/80 backdrop-blur-md text-white border border-indigo-400/30 text-xs font-bold uppercase tracking-wider">
                   {selectedItem.badge}
                 </span>
-                <span className="px-3 py-1 rounded-lg bg-black/60 backdrop-blur-md text-white font-mono text-xs font-bold border border-white/20">
+                <span className="px-3 py-1 rounded-lg bg-black/60 backdrop-blur-md text-white font-mono text-xs font-bold border border-white/20 whitespace-nowrap">
                   {selectedItem.format} • {selectedItem.fileSize}
                 </span>
               </div>
@@ -182,16 +182,16 @@ export default function DownloadsPage({ onNavigateToQuote }: { onNavigateToQuote
                     href={selectedItem.pdfUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="bg-slate-950 hover:bg-slate-900 text-white font-sans font-bold text-xs px-8 py-4 rounded-2xl tracking-wider uppercase transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 shadow-md hover:scale-[1.02]"
+                    className="bg-slate-950 hover:bg-slate-900 text-white font-sans font-bold text-xs px-8 py-4 rounded-2xl tracking-wider uppercase whitespace-nowrap transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 shadow-md hover:scale-[1.02]"
                   >
-                    <FileText className="w-4 h-4" /> View PDF in Browser ({selectedItem.fileSize})
+                    <FileText className="w-4 h-4" /> View PDF ({selectedItem.fileSize})
                   </a>
                   {selectedItem.originalPdf && (
                     <a
                       href={selectedItem.originalPdf.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-xs font-semibold text-indigo-700 hover:text-indigo-900 underline underline-offset-2"
+                      className="inline-flex items-center min-h-[44px] px-2 text-xs font-semibold text-indigo-700 hover:text-indigo-900 underline underline-offset-2"
                     >
                       Open searchable original ({selectedItem.originalPdf.fileSize})
                     </a>
@@ -202,15 +202,13 @@ export default function DownloadsPage({ onNavigateToQuote }: { onNavigateToQuote
               {/* Overview Content */}
               <div className="mt-8 prose max-w-none text-slate-700 font-sans text-sm sm:text-base leading-relaxed">
                 <h2 className="font-display text-xl font-bold text-slate-900 mb-4">Engineering Overview & Applications</h2>
-                <div className="whitespace-pre-line font-light text-slate-600">
-                  {selectedItem.contentPlaceholder}
-                </div>
+                <OverviewText text={selectedItem.contentPlaceholder} />
               </div>
 
               {/* Related Products Link Section */}
               <div className="mt-12 pt-8 border-t border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-indigo-50/60 p-6 rounded-2xl border border-indigo-100">
                 <div>
-                  <h4 className="font-display text-sm font-bold text-slate-900">Compatible Solar Mounting Systems</h4>
+                  <h3 className="font-display text-sm font-bold text-slate-900">Compatible Solar Mounting Systems</h3>
                   <p className="font-sans text-xs text-slate-600 font-light mt-1">
                     Explore VRM Structures' hot-dip galvanized and aluminum mounting structures engineered to fit this component.
                   </p>

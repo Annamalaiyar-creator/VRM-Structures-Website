@@ -1,0 +1,17 @@
+{
+  "name": "vrm-content-api",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Content API and MCP server for vrmstructures.in, with admin sign-in for assistants",
+  "main": "start.cjs",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/content-api.test.mjs test/oauth.test.mjs test/insights.test.mjs",
+    "key": "node scripts/new-key.mjs"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "mssql": "^12.7.6"
+  }
+}

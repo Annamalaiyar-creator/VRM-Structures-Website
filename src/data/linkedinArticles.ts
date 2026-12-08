@@ -16,6 +16,8 @@
 export interface LinkedInArticle {
   id: string;
   title: string;
+  /** Title for search results when the headline is longer than about 60 characters. */
+  seoTitle?: string;
   category: string;
   excerpt: string;
   content: string[];
@@ -47,6 +49,7 @@ export const LINKEDIN_ARTICLES: LinkedInArticle[] = [
     ...author,
     id: "higher-steel-strength-less-deflection",
     title: "Solar Mounting Structures: Higher Steel Strength Does Not Automatically Mean Less Deflection",
+    seoTitle: "Higher Steel Strength Doesn’t Mean Less Deflection",
     excerpt:
       "Upgrading to a higher steel grade improves resistance to yielding, but it does not make an unchanged purlin stiffer. Here is why strength and stiffness must be checked separately when selecting steel for solar mounting structures.",
     date: "October 15, 2026",
@@ -109,6 +112,7 @@ export const LINKEDIN_ARTICLES: LinkedInArticle[] = [
     ...author,
     id: "purlin-support-spacing",
     title: "Solar Mounting Structure Support Spacing: Why Purlin Span Matters",
+    seoTitle: "Purlin Span and Support Spacing in Solar Structures",
     excerpt:
       "Same profile, same thickness, longer span. Moving purlin supports from 2 m to 3 m raises bending demand by 125% and deflection about five times. Why support spacing must be checked alongside the steel section.",
     date: "October 11, 2026",
@@ -171,6 +175,7 @@ export const LINKEDIN_ARTICLES: LinkedInArticle[] = [
     ...author,
     id: "wind-loads-location-building-height",
     title: "Solar Mounting Structure Wind Loads: Why Location and Building Height Matter",
+    seoTitle: "Solar Structure Wind Loads: Location and Building Height",
     excerpt:
       "Same modules, same layout, two rooftops: Bengaluru at 10 m and Chennai at 30 m. Why basic wind speed, building height, terrain and roof position all change the wind-load check for a solar mounting structure.",
     date: "October 9, 2026",
@@ -234,6 +239,7 @@ export const LINKEDIN_ARTICLES: LinkedInArticle[] = [
     ...author,
     id: "bolts-cleats-anchors-connections",
     title: "Solar Mounting Structure Connections: Why Bolts, Cleats and Anchors Matter",
+    seoTitle: "Solar Structure Connections: Bolts, Cleats and Anchors",
     excerpt:
       "A strong purlin cannot make up for a weak cleat, bolt arrangement or anchor. How forces travel through a solar mounting structure, and which connections EPC companies should ask their supplier to verify.",
     date: "October 4, 2026",

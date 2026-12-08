@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { markNotFound } from '../lib/siteStats';
 import { motion } from 'motion/react';
 import { Compass, ArrowRight, Home, ShieldAlert } from 'lucide-react';
 import { CityAboveCloudsBackground } from './Artworks';
@@ -8,6 +9,8 @@ interface NotFoundPageProps {
 }
 
 export default function NotFoundPage({ onNavigate }: NotFoundPageProps) {
+  // Counted in the site's own analytics, so broken addresses can be redirected.
+  useEffect(() => { markNotFound(); }, []);
   return (
     <div className="bg-[#F5F1EE] overflow-x-hidden font-sans text-slate-800 antialiased flex flex-col min-h-screen pt-20 relative select-none">
       
