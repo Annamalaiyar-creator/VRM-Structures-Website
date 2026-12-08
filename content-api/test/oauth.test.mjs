@@ -16,7 +16,7 @@ import { FileStore } from "../src/stores.mjs";
 
 const API_URL = "https://content.vrmstructures.in/api/content";
 const RESOURCE = `${API_URL}/mcp`;
-const CALLBACK = "https://claude.ai/api/mcp/auth_callback";
+const CALLBACK = "https://chatgpt.com/connector_platform_oauth_redirect";
 const SECRET = "test-secret-that-is-at-least-32-characters-long";
 
 function fakeAdmins() {
@@ -69,7 +69,7 @@ async function setup({ role = "publisher", docs = { [NUNNA_ID]: nunnaDoc }, allo
     const res = await fetch(`${base}/oauth/register`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ client_name: "Claude", redirect_uris: [CALLBACK], ...body }),
+      body: JSON.stringify({ client_name: "ChatGPT", redirect_uris: [CALLBACK], ...body }),
     });
     return { status: res.status, body: await res.json() };
   };
@@ -131,7 +131,7 @@ test("registration accepts https, loopback and app redirects and refuses the res
     for (const ok of [CALLBACK, "http://127.0.0.1:33418/callback", "http://localhost:6274/oauth/callback", "cursor://anysphere.cursor-retrieval/oauth/callback"]) {
       assert.equal((await t.register({ redirect_uris: [ok] })).status, 201, ok);
     }
-    for (const bad of ["javascript:alert(1)", "http://evil.example/cb", "https://claude.ai/cb#frag", "data:text/html,x", "not a url"]) {
+    for (const bad of ["javascript:alert(1)", "http://evil.example/cb", "https://chatgpt.com/cb#frag", "data:text/html,x", "not a url"]) {
       assert.equal((await t.register({ redirect_uris: [bad] })).status, 400, bad);
     }
     assert.equal((await t.register({ redirect_uris: [] })).status, 400);
@@ -153,9 +153,9 @@ test("an admin signs in, the assistant gets tokens and can publish as that admin
     assert.equal(page.headers.get("x-frame-options"), "DENY");
     const html = await page.text();
     assert.match(html, /Connect an assistant to vrmstructures\.in/);
-    assert.match(html, /<b>Claude<\/b> wants to make changes/);
+    assert.match(html, /<b>ChatGPT<\/b> wants to make changes/);
     assert.match(html, /autocomplete="current-password"/);
-    assert.match(html, /go back to <b>claude\.ai<\/b>/);
+    assert.match(html, /go back to <b>chatgpt\.com<\/b>/);
     assert.match(html, /Publish them on the website/);
 
     const wrong = await t.form("/oauth/authorize", { ...params, email: "admin@vrmstructures.in", password: "nope", decision: "allow" });
@@ -421,7 +421,7 @@ test("by default only Nunnarivu can connect; other apps and sign-in without OAut
     assert.equal(other.status, 400);
     assert.match(await other.text(), /isn&#39;t one of the apps allowed/);
     assert.ok(!t.fetched.includes(NUNNA_ID), "documents of apps not allowed are never fetched");
-    assert.equal((await t.register()).status, 400, "claude.ai cannot register");
+    assert.equal((await t.register()).status, 400, "chatgpt.com cannot register");
     assert.equal((await t.register({ redirect_uris: ["http://127.0.0.1:33418/callback"] })).status, 400, "desktop apps cannot register");
     assert.equal((await t.register({ client_name: "Nunnarivu", redirect_uris: [realCallback] })).status, 201, "Nunnarivu's fallback registration works");
     assert.equal((await t.direct({ email: t.admins.admin.email, password: t.admins.admin.password })).status, 404);

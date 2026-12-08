@@ -1,4 +1,4 @@
-// Sign-in for MCP clients (claude.ai, ChatGPT, Claude Desktop, Cursor, VS Code...) with the website's
+// Sign-in for MCP clients (Nunnarivu, ChatGPT, Cursor, VS Code...) with the website's
 // existing admin accounts: the dbo.AdminUsers table that server.js signs admins in with (email +
 // bcrypt password). Any admin can connect an assistant by pasting the MCP URL; the assistant opens
 // a sign-in page here, the admin signs in, and the assistant gets a token that acts as that admin.
@@ -125,7 +125,7 @@ function sameRedirect(registered, given) {
   return a.hostname === b.hostname && a.pathname === b.pathname && a.search === b.search;
 }
 
-/** Where a redirect goes, in words an admin can check: "claude.ai", "this computer", "cursor". */
+/** Where a redirect goes, in words an admin can check: "chatgpt.com", "this computer", "cursor". */
 function redirectLabel(uri) {
   const u = new URL(uri);
   if (LOOPBACK.test(uri)) return "an app on this computer";

@@ -2,7 +2,7 @@
 
 Lets the VRM team, and the assistants and tools they authorise, add **articles, products and downloads (brochures, datasheets)** to vrmstructures.in remotely, with a review step before anything goes live. It speaks **MCP** (Model Context Protocol, Streamable HTTP), and it serves the published content to the website as JSON.
 
-- **Website admins** connect **Nunnarivu** by pasting one URL and signing in with the admin email and password they already use for the website. Nothing to install, no key to copy. For now Nunnarivu is the only app allowed to connect; others (claude.ai, ChatGPT, Claude Desktop, Cursor, VS Code) can be allowed with one setting (`OAUTH_ALLOWED_HOSTS`).
+- **Website admins** connect **Nunnarivu** by pasting one URL and signing in with the admin email and password they already use for the website. Nothing to install, no key to copy. For now Nunnarivu is the only app allowed to connect; others (ChatGPT, Cursor, VS Code) can be allowed with one setting (`OAUTH_ALLOWED_HOSTS`).
 - **Clients that can only send a fixed header** can sign in with the admin email and password (no OAuth) and refresh the token whenever they need to (`scripts/token.mjs`). Off unless `DIRECT_SIGN_IN=on`.
 - **Analytics through the same connection.** The site reports its own visits (no cookies, no outside service), and the MCP tools report traffic, sources (including AI assistants), engagement, enquiries, real-visitor speed, broken links, an SEO check of every page, and Google search data when Search Console is connected.
 - **Tools and scripts** can also use a personal API key.
@@ -41,7 +41,7 @@ How it works: OAuth 2.1 with PKCE, Client ID Metadata Documents (how Nunnarivu a
 - **Client documents are fetched safely.** https on the default port only, public addresses only (checked at connect time), no redirects, 5 seconds, 64 KB, cached 10 minutes.
 - **Limits.** 8 wrong passwords for one email (or 30 from one address) locks sign-in for 15 minutes. The sign-in page cannot be framed by another site, and only https, loopback (desktop apps) and app-scheme return addresses are accepted.
 - **Role.** Admins are publishers. Set `ADMIN_ROLE=writer` to make assistants connected by admins draft-only.
-- **Which apps.** Only apps whose client id and return addresses are on `OAUTH_ALLOWED_HOSTS` can connect. The default is `nunna.cyberfreezedev.com` (Nunnarivu). Others are refused at registration and on the sign-in page, and their client documents are never fetched. Add hosts separated by commas (`claude.ai,chatgpt.com`), or `*` for any app (which also allows desktop apps on this computer's loopback address).
+- **Which apps.** Only apps whose client id and return addresses are on `OAUTH_ALLOWED_HOSTS` can connect. The default is `nunna.cyberfreezedev.com` (Nunnarivu). Others are refused at registration and on the sign-in page, and their client documents are never fetched. Add hosts separated by commas (`chatgpt.com,cursor.com`), or `*` for any app (which also allows desktop apps on this computer's loopback address).
 
 ## Sign-in without OAuth (and refreshing on demand)
 
@@ -183,10 +183,8 @@ Git deploys keep working: the API only writes files that are not in the repo (`a
 **With admin sign-in (URL only).** Server URL `https://content.vrmstructures.in/api/content/mcp` (option A):
 
 - **Nunnarivu (allowed by default):** add a connector with the URL, then Sign in. Nunnarivu identifies itself with its client id document; no setup on this side.
-- The clients below connect the same way once their host is added to `OAUTH_ALLOWED_HOSTS` (claude.ai: `claude.ai`; ChatGPT: `chatgpt.com`; desktop apps and editors: `*`).
-- **claude.ai / Claude Desktop:** Settings > Connectors > Add custom connector, paste the URL, then Connect and sign in.
+- The clients below connect the same way once their host is added to `OAUTH_ALLOWED_HOSTS` (ChatGPT: `chatgpt.com`; desktop apps and editors: `*`).
 - **ChatGPT:** Settings > Apps & Connectors (developer mode) > Create, paste the URL, authentication OAuth, then sign in.
-- **Claude Code:** `claude mcp add --transport http vrm-content https://content.vrmstructures.in/api/content/mcp`, then `/mcp` and choose Authenticate.
 - **Cursor, VS Code:** add the URL as a remote (HTTP) MCP server; the editor opens the sign-in page.
 
 **With a header only (no OAuth).** Sign in once with `scripts/token.mjs`, then give the client the output of `node token.mjs header` (or let it run that command, as above).
