@@ -26,6 +26,7 @@
           <add segment="migrations" />
           <add segment="scripts" />
           <add segment="node_modules" />
+          <add segment="iisnode" />
         </hiddenSegments>
         <fileExtensions>
           <add fileExtension=".env" allowed="false" />
@@ -34,6 +35,8 @@
         </fileExtensions>
       </requestFiltering>
     </security>
-    <iisnode nodeProcessCommandLine="node.exe" watchedFiles="*.cjs;*.mjs;src\*.mjs" loggingEnabled="true" />
+    <!-- enableXFF: iisnode passes the visitor's address in X-Forwarded-For (the API reads the last
+         entry for its rate limits). Logs stay in the hidden iisnode folder; errors show no stack trace. -->
+    <iisnode nodeProcessCommandLine="node.exe" watchedFiles="*.cjs;*.mjs;src\*.mjs" loggingEnabled="true" enableXFF="true" devErrorsEnabled="false" debuggingEnabled="false" />
   </system.webServer>
 </configuration>

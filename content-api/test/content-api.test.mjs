@@ -284,3 +284,19 @@ test("after a deploy changes the site shell, generated pages are rebuilt with th
     assert.ok(!html.includes('src="/assets/index.js"'));
   } finally { await t.close(); }
 });
+
+test("a malformed address gets a 400 and the server keeps running", async () => {
+  const t = await setup();
+  try {
+    const { port } = new URL(t.base);
+    for (const raw of ["//", "//x:y@", "//[::1"]) {
+      const status = await new Promise((resolve, reject) => {
+        const req = http.request({ host: "127.0.0.1", port, path: raw, method: "GET" }, (res) => { res.resume(); resolve(res.statusCode); });
+        req.on("error", reject);
+        req.end();
+      });
+      assert.ok([400, 404].includes(status), `${raw}: ${status}`);
+    }
+    assert.equal((await fetch(`${t.base}/health`)).status, 200);
+  } finally { await t.close(); }
+});

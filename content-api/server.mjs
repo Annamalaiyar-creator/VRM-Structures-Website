@@ -88,14 +88,21 @@ const insights = createInsights({ analytics, siteRoot: env.SITE_ROOT || null, si
 
 const api = createContentApi({ store, publisher, keys, oauth, uploads, auditFile, siteUrl, analytics, insights, searchConsole: gsc });
 
+// Last line of defence: a request that fails unexpectedly gets a 500, never a stopped server.
+const handle = (req, res) => api(req, res).catch((err) => {
+  console.error("[content-api]", err);
+  if (!res.headersSent) res.writeHead(500, { "Content-Type": "application/json" });
+  res.end('{"error":"The request could not be completed."}');
+});
+
 const server = http.createServer((req, res) => {
   const url = req.url || "/";
   if (url === mount || url.startsWith(`${mount}/`) || url.startsWith(`${mount}?`)) {
     req.url = url.slice(mount.length) || "/";
-    return api(req, res);
+    return handle(req, res);
   }
   // OAuth discovery documents live at the root of the host (RFC 8414, RFC 9728).
-  if (url.startsWith("/.well-known/oauth-")) return api(req, res);
+  if (url.startsWith("/.well-known/oauth-")) return handle(req, res);
   res.writeHead(404, { "Content-Type": "application/json" });
   res.end('{"error":"Not found"}');
 });

@@ -166,7 +166,7 @@ The site is served by IIS from the git repo (repo root = `httpdocs`). Three ways
 
 **A. Subdomain app in Plesk (recommended)**
 1. Plesk > Websites & Domains > Add Subdomain `content.vrmstructures.in` with its document root at `httpdocs/content-api`. Issue an SSL certificate for it.
-2. On the subdomain, open **Node.js**, enable it, Node 20+, Application root `httpdocs/content-api`, Application startup file `start.cjs`, then **NPM install** (installs `mssql` and `bcryptjs` from `package.json`).
+2. On the subdomain, open **Node.js**, enable it, Node 20+, Application root `httpdocs/content-api`, Application startup file `start.cjs`, then **NPM install** (installs `mssql` and `bcryptjs` from `package.json`). In the `web.config` Plesk writes for it, make the `<iisnode>` line match `iis/web.config.example`: `enableXFF="true"` (so sign-in and visitor limits see each visitor's own address), `devErrorsEnabled="false"`, and the `iisnode` log folder in `hiddenSegments`.
 3. Add the environment variables above. Create the `CONTENT_DIR` folder outside `httpdocs` and give the subscription's user modify rights on it and on `httpdocs` (Plesk > Hosting Settings > Additional write/modify permissions).
 4. Restart the app and open `https://content.vrmstructures.in/api/content/health`, then `https://content.vrmstructures.in/.well-known/oauth-authorization-server` (admin sign-in is on when this returns JSON; the start-up log names any missing setting). Then check that `https://content.vrmstructures.in/.env`, `/src/app.mjs` and `/README.md` return 404 (IIS has no MIME type for them by default; if any of them loads, add the `hiddenSegments` and `fileExtensions` rules from `iis/web.config.example`). Prefer Plesk's environment-variable screen over a `.env` file for the keys.
 5. Build the site with `VITE_CONTENT_API=https://content.vrmstructures.in/api/content` (one line in `.env.production`; not a secret), so the Articles page reads from the subdomain.
@@ -207,7 +207,7 @@ Covers analytics (beacon, privacy, bots, origins, source classification, every r
 
 1. Does the Plesk plan have the **Node.js** extension (with iisnode)? Which Node version?
 2. Option A (subdomain), B (same domain) or C (service + reverse proxy)?
-3. Is the **URL Rewrite** module installed? (Needed for B; also lets old links redirect in one step.)
+3. Is the **URL Rewrite** module installed? (Needed for B.)
 4. Can the subscription user get **write access** to `httpdocs` and to a folder outside it for `CONTENT_DIR`?
 5. Admin sign-in reads `dbo.AdminUsers`. Is that SQL Server database live on the hosting, with the admins' accounts in it? Server, database name and a login the app can use. And store content in **files** (default, simplest backups) or in the same database (run `migrations/001-cms-content.sql`)?
 6. Is the Plesk git deployment set to **keep** files that are not in the repo?

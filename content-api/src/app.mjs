@@ -85,6 +85,8 @@ export function createContentApi({ store, publisher = null, keys = [], oauth = n
 
   function limited(key) {
     const t = Date.now();
+    // Forget finished windows now and then, so the table can't grow without bound.
+    if (hits.size > 5000) for (const [k, v] of hits) if (t - v.start > RATE.windowMs) hits.delete(k);
     const h = hits.get(key) || { start: t, n: 0 };
     if (t - h.start > RATE.windowMs) { h.start = t; h.n = 0; }
     h.n += 1;
@@ -93,9 +95,10 @@ export function createContentApi({ store, publisher = null, keys = [], oauth = n
   }
 
   return async function handler(req, res) {
-    const url = new URL(req.url, "http://local");
-    const p = url.pathname.replace(/\/+$/, "") || "/";
     try {
+      let url;
+      try { url = new URL(req.url, "http://local"); } catch { return send(res, 400, { error: "Bad request" }); }
+      const p = url.pathname.replace(/\/+$/, "") || "/";
       if (req.method === "GET" && p === "/health") return send(res, 200, { ok: true, store: store.constructor.name });
 
       const pub = /^\/public\/([a-z]+)$/.exec(p);
