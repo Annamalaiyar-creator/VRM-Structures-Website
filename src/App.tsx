@@ -65,6 +65,7 @@ import {
 } from "./components/Artworks";
 // Loaded on demand so three.js is not part of every page's first download.
 import WhenVisible from "./components/WhenVisible";
+import LoadBoundary from "./components/LoadBoundary";
 const Product3DViewer = React.lazy(() => import("./components/Product3DViewer"));
 import { LINKEDIN_ARTICLES } from "./data/linkedinArticles";
 import FloatingSocialButtons from "./components/FloatingSocialButtons";
@@ -471,9 +472,13 @@ type AppPage = "home" | "about" | "contact" | "careers" | "articles" | "download
 
 /** Which page (and product, for product pages) a route such as "products/rcc-roof-mms" shows. */
 function pageForRoute(route: string): { page: AppPage; product?: string } {
-  if (!route) return { page: "home" };
+  // The home page with a query string (?utm_source=, ?gclid=, ?fbclid= from ads and shares) is still the home page.
+  if (!route || route.startsWith("?")) return { page: "home" };
   if (route.startsWith("products/")) {
-    return { page: "product-details", product: decodeURIComponent(route.slice("products/".length).split("?")[0]) };
+    const slug = route.slice("products/".length).split("?")[0];
+    let product = slug;
+    try { product = decodeURIComponent(slug); } catch { /* a malformed address: keep it as typed (shows "not found") */ }
+    return { page: "product-details", product };
   }
   if (route === "404") return { page: "not-found" };
   if (route.split("?")[0] === "solar-structure-manufacturer-tamil-nadu") return { page: "tamil-nadu" };
@@ -482,7 +487,11 @@ function pageForRoute(route: string): { page: AppPage; product?: string } {
   if (route.startsWith("downloads")) return { page: "downloads" };
   if (route.startsWith("product-details")) {
     const title = route.replace("product-details/", "");
-    return { page: "product-details", product: title && title !== "product-details" ? decodeURIComponent(title) : undefined };
+    let product: string | undefined;
+    if (title && title !== "product-details") {
+      try { product = decodeURIComponent(title); } catch { product = title; }
+    }
+    return { page: "product-details", product };
   }
   if (route.startsWith("login") || route.startsWith("admin")) return { page: "login" };
   const validPages: AppPage[] = ["home", "about", "contact", "careers", "downloads", "login", "quote", "products", "services", "product-details"];
@@ -1935,7 +1944,7 @@ export default function App() {
                         >
                           {prod.glb ? (
                             <div className="absolute inset-0 w-full h-full">
-                              <WhenVisible><React.Suspense fallback={null}><Product3DViewer url={prod.glb} zoom={prod.zoom} autoRotate={true} isHovered={isHovered} /></React.Suspense></WhenVisible>
+                              <WhenVisible><LoadBoundary fallback={prod.image ? <img src={prod.image} alt={prod.title} className="w-full h-full object-cover" /> : null}><React.Suspense fallback={null}><Product3DViewer url={prod.glb} zoom={prod.zoom} autoRotate={true} isHovered={isHovered} /></React.Suspense></LoadBoundary></WhenVisible>
                             </div>
                           ) : prod.image ? (
                             <img 
