@@ -24,8 +24,7 @@ declare global {
 
 /** GA4 measurement IDs ("G-XXXXXXXXXX"). */
 export const GA_MEASUREMENT_IDS: string[] = [
-  "G-FMZ6ZE0LG3", // CyberFreezeDev (SEO reporting)
-  // "G-XXXXXXXXXX", // add further properties here, e.g. VRM Structures' own
+  "G-N6EVGP0XJ6", // VRM Structures (vrmstructures18@gmail.com)
 ];
 
 const envIds = ((import.meta as { env?: Record<string, string | undefined> }).env?.VITE_GA_MEASUREMENT_ID || "")
