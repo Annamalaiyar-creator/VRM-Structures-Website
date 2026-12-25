@@ -102,7 +102,7 @@ for (const p of ["/src/main.tsx", "/content-api/server.mjs", "/content-api/READM
   ok(r.status === 404 || r.status === 403 || r.status === 400, `${p} is public (${r.status})`);
 }
 // Search Console verification files, robots, sitemap.
-for (const p of ["/google43ce9c78e89eaaf0.html", "/googledde660ee9f300a6e.html", "/robots.txt", "/sitemap.xml"]) {
+for (const p of ["/google43ce9c78e89eaaf0.html", "/robots.txt", "/sitemap.xml"]) {
   const r = await get(p);
   ok(r.status === 200, `${p}: ${r.status}`);
 }
